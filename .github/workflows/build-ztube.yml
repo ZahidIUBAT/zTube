@@ -67,6 +67,19 @@ jobs:
           fetch_at https://github.com/aleixrodriala/MediaServiceCore.git \
             52fecea0b697987739813cc747148671bed3f49e "$SOURCE_ROOT/MediaServiceCore"
 
+      - name: Verify the bundled Gradle wrapper
+        shell: bash
+        env:
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+        run: |
+          set -euo pipefail
+          expected='e2b82129ab64751fd40437007bd2f7f2afb3c6e41a9198e628650b22d5824a14'
+          actual="$(sha256sum "$SOURCE_ROOT/gradle/wrapper/gradle-wrapper.jar" | awk '{print $1}')"
+          [[ "$actual" == "$expected" ]] || {
+            echo "::error::Gradle wrapper JAR does not match the pinned NewTube source checksum."
+            exit 1
+          }
+
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
@@ -75,6 +88,10 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # The source's custom wrapper is pinned by the checksum step above; the wrapper's
+          # distribution URL is also SHA-256 pinned in gradle-wrapper.properties.
+          validate-wrappers: false
 
       - name: Install Android NDK and pinned profile generator
         shell: bash
