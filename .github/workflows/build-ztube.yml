@@ -1,6 +1,7 @@
 name: Build zTube ARM64 APK
 
 # Pick the highest app version recorded in BUILD_VERSION.txt inside any zTube*.zip.
+# Name source archives with the version/build tag, e.g. zTube-v1.17.1-Source.zip.
 # The ZIP filename is a claim; metadata inside the ZIP is authoritative. New version ZIPs need
 # no workflow edits. APK name and artifact names are derived from that in-archive version.
 
