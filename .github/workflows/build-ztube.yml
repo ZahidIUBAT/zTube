@@ -1,50 +1,163 @@
 name: Build zTube ARM64 APK
 
+# Pick the highest app version recorded in BUILD_VERSION.txt inside any zTube*.zip.
+# The ZIP filename is a claim; metadata inside the ZIP is authoritative. New version ZIPs need
+# no workflow edits. APK name and artifact names are derived from that in-archive version.
+
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    paths:
+      - 'zTube*.zip'
+      - '.github/workflows/build-ztube.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ztube-build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+  discover:
+    name: Find source ZIP and read version
+    runs-on: ubuntu-24.04
+    outputs:
+      zip: ${{ steps.pick.outputs.zip }}
+      version_name: ${{ steps.pick.outputs.version_name }}
+      version_code: ${{ steps.pick.outputs.version_code }}
+      mismatch: ${{ steps.pick.outputs.mismatch }}
     steps:
-      - name: Check out source and submodules
-        uses: actions/checkout@v4
-        with:
-          submodules: false
-          persist-credentials: false
+      - name: Check out build repository
+        uses: actions/checkout@v7
 
-      - name: Locate or extract zTube source
+      - name: Select highest version from ZIP contents
+        id: pick
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=( zTube*.zip )
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "::error::No zTube*.zip source archive in the repository root."
+            exit 1
+          fi
+          python3 - "${zips[@]}" > "$RUNNER_TEMP/ztube-selection.json" <<'PY'
+          import json, re, sys, zipfile
+
+          entries = []
+          for name in sys.argv[1:]:
+              try:
+                  with zipfile.ZipFile(name) as z:
+                      candidates = [n for n in z.namelist() if n == 'zTube/BUILD_VERSION.txt' or n.endswith('/BUILD_VERSION.txt') or n == 'BUILD_VERSION.txt']
+                      if not candidates:
+                          raise ValueError('no BUILD_VERSION.txt inside archive')
+                      path = next((n for n in candidates if n.endswith('zTube/BUILD_VERSION.txt')), candidates[0])
+                      lines = [line.strip() for line in z.read(path).decode('utf-8-sig').splitlines() if line.strip()]
+                      if len(lines) < 2:
+                          raise ValueError('BUILD_VERSION.txt needs versionName then versionCode')
+                      version, code = lines[0], int(lines[1])
+                      match = re.fullmatch(r'(\d+)\.(\d+)\.(\d+)', version)
+                      if not match or code <= 0:
+                          raise ValueError(f'invalid versionName/versionCode: {version!r}/{code!r}')
+                      claimed = re.search(r'(?:^|[-_])v?(\d+\.\d+\.\d+)(?:[-_]|$)', name)
+                      entries.append({
+                          'zip': name,
+                          'version_name': version,
+                          'version_code': code,
+                          'version_key': tuple(map(int, match.groups())),
+                          'claimed': claimed.group(1) if claimed else '',
+                      })
+              except Exception as exc:
+                  print(f'::warning::Ignoring {name}: {exc}', file=sys.stderr)
+
+          if not entries:
+              print('::error::None of the zTube*.zip archives has a readable BUILD_VERSION.txt.', file=sys.stderr)
+              sys.exit(1)
+          entries.sort(key=lambda e: (e['version_key'], e['version_code'], e['zip']))
+          best = entries[-1]
+          best.pop('version_key')
+          print(json.dumps(best))
+          PY
+          selection="$(cat "$RUNNER_TEMP/ztube-selection.json")"
+          zip="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["zip"])' <<< "$selection")"
+          version_name="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["version_name"])' <<< "$selection")"
+          version_code="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["version_code"])' <<< "$selection")"
+          claimed="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["claimed"])' <<< "$selection")"
+          mismatch=false
+          if [ -n "$claimed" ] && [ "$claimed" != "$version_name" ]; then
+            mismatch=true
+            echo "::warning::Filename claims version '$claimed'; BUILD_VERSION.txt inside says '$version_name'. The version inside the ZIP wins."
+          fi
+          echo "Chosen ZIP: $zip"
+          echo "Version from ZIP: $version_name (code $version_code)"
+          {
+            echo '## zTube source version'
+            echo ''
+            echo '| | |'
+            echo '|---|---|'
+            echo "| Selected ZIP | \`$zip\` |"
+            echo "| Version (inside ZIP) | \`$version_name\` |"
+            echo "| Version code (inside ZIP) | \`$version_code\` |"
+            echo "| Filename agrees | $([ "$mismatch" = false ] && echo yes || echo '**no — in-ZIP version wins**') |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "zip=$zip"
+            echo "version_name=$version_name"
+            echo "version_code=$version_code"
+            echo "mismatch=$mismatch"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build zTube ${{ needs.discover.outputs.version_name }} ARM64 APK
+    needs: discover
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      ZIP_NAME: ${{ needs.discover.outputs.zip }}
+      VERSION_NAME: ${{ needs.discover.outputs.version_name }}
+      VERSION_CODE: ${{ needs.discover.outputs.version_code }}
+    steps:
+      - name: Check out build repository
+        uses: actions/checkout@v7
+
+      - name: Initialize versioned build log
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          {
+            echo 'zTube ARM64 release build log'
+            echo "Source ZIP: $ZIP_NAME"
+            echo "Version (read from ZIP): $VERSION_NAME ($VERSION_CODE)"
+            echo "Run: $GITHUB_RUN_NUMBER"
+            echo "Commit: $GITHUB_SHA"
+            echo "Started UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo '--- workflow and Gradle output ---'
+          } > "dist/zTube-${VERSION_NAME}-build-log.txt"
+
+      - name: Unpack chosen source ZIP and verify its version
         id: source
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -x "$GITHUB_WORKSPACE/gradlew" ]]; then
-            root="$GITHUB_WORKSPACE"
-          else
-            zipfile="$(find "$GITHUB_WORKSPACE" -maxdepth 1 -type f -iname 'zTube*.zip' -print -quit)"
-            if [[ -n "$zipfile" ]]; then
-              mkdir -p "$GITHUB_WORKSPACE/.ztube-unpacked"
-              unzip -oq "$zipfile" -d "$GITHUB_WORKSPACE/.ztube-unpacked"
-              search="$GITHUB_WORKSPACE/.ztube-unpacked"
-            else
-              search="$GITHUB_WORKSPACE"
-            fi
-            root="$(find "$search" -type f -name gradlew -not -path '*/.gradle/*' -print -quit | xargs -r dirname)"
-            [[ -n "$root" ]] || { echo "::error::No zTube source tree or zTube*.zip was found in the repository root."; exit 1; }
-            chmod +x "$root/gradlew"
-          fi
+          test -f "$ZIP_NAME" || { echo "::error::$ZIP_NAME not found in repository root."; exit 1; }
+          unzip -t "$ZIP_NAME" | tail -n 2
+          mkdir -p "$GITHUB_WORKSPACE/.ztube-unpacked"
+          unzip -oq "$ZIP_NAME" -d "$GITHUB_WORKSPACE/.ztube-unpacked"
+          root="$GITHUB_WORKSPACE/.ztube-unpacked/zTube"
+          test -x "$root/gradlew" || { echo "::error::Missing zTube/gradlew in source ZIP."; exit 1; }
+          test -f "$root/smarttubetv/build.gradle" || { echo "::error::Missing app Gradle build file."; exit 1; }
+          test -f "$root/BUILD_VERSION.txt" || { echo "::error::Missing zTube/BUILD_VERSION.txt."; exit 1; }
+          read_version="$(sed -n '1{s/\r$//;p;}' "$root/BUILD_VERSION.txt" | xargs)"
+          read_code="$(sed -n '2{s/\r$//;p;}' "$root/BUILD_VERSION.txt" | xargs)"
+          [[ "$read_version" == "$VERSION_NAME" && "$read_code" == "$VERSION_CODE" ]] || {
+            echo "::error::Unpacked version '$read_version'/$read_code does not match discovery '$VERSION_NAME'/$VERSION_CODE."
+            exit 1
+          }
+          chmod +x "$root/gradlew"
           echo "root=$root" >> "$GITHUB_OUTPUT"
-          echo "Found project root: $root"
+          echo "Verified source version $read_version ($read_code)."
 
       - name: Fetch pinned public source modules
         shell: bash
@@ -67,30 +180,31 @@ jobs:
           fetch_at https://github.com/aleixrodriala/MediaServiceCore.git \
             52fecea0b697987739813cc747148671bed3f49e "$SOURCE_ROOT/MediaServiceCore"
 
-      - name: Verify the bundled Gradle wrapper
+      - name: Verify bundled Gradle wrapper checksum
         shell: bash
         env:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
         run: |
           set -euo pipefail
-          expected='e2b82129ab64751fd40437007bd2f7f2afb3c6e41a9198e628650b22d5824a14'
+          expected='497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7'
           actual="$(sha256sum "$SOURCE_ROOT/gradle/wrapper/gradle-wrapper.jar" | awk '{print $1}')"
-          [[ "$actual" == "$expected" ]] || {
-            echo "::error::Gradle wrapper JAR does not match the pinned NewTube source checksum."
+          if [[ "$actual" != "$expected" ]]; then
+            echo "Wrapper hash mismatch: expected $expected, got $actual" | tee -a "dist/zTube-${VERSION_NAME}-build-log.txt"
+            echo "::error::Bundled Gradle wrapper JAR checksum mismatch."
             exit 1
-          }
+          fi
+          echo "Gradle wrapper hash verified: $actual" >> "dist/zTube-${VERSION_NAME}-build-log.txt"
 
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
-          # The source's custom wrapper is pinned by the checksum step above; the wrapper's
-          # distribution URL is also SHA-256 pinned in gradle-wrapper.properties.
+          # The wrapper is SHA-256 pinned above; skip the action's generic unknown-wrapper check.
           validate-wrappers: false
 
       - name: Install Android NDK and pinned profile generator
@@ -111,10 +225,11 @@ jobs:
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          [[ -n "$KEYSTORE_BASE64" && -n "$KEYSTORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]] || {
-            echo "::error::Add all four RELEASE_KEYSTORE_* / RELEASE_KEY_* repository Actions secrets first."
+          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo 'Signing setup FAILED: required Actions secrets are missing.' >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
+            echo "::error::Set all four RELEASE_KEYSTORE_* / RELEASE_KEY_* repository Actions secrets."
             exit 1
-          }
+          fi
           cd "$SOURCE_ROOT"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/ztube-release.jks"
           {
@@ -123,33 +238,56 @@ jobs:
             echo "keyAlias=$KEY_ALIAS"
             echo "keyPassword=$KEY_PASSWORD"
           } > keystore.properties
+          echo 'Signing secrets are present; secret values are not logged.' >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
 
-      - name: Build signed zTube APK (ARM64 only)
+      - name: Build signed zTube APK (ARM64 only; capture log)
         shell: bash
         env:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
         run: |
           set -euo pipefail
           cd "$SOURCE_ROOT"
+          set +e
           ./gradlew --no-daemon --stacktrace :smarttubetv:assembleStmobileRelease \
             -PprofgenPath="$PROFGEN" \
             -PzTubeArm64Only=true \
-            -PzTubePersonalBuild=true
+            -PzTubePersonalBuild=true 2>&1 | tee -a "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
+          gradle_status=${PIPESTATUS[0]}
+          set -e
+          if [[ "$gradle_status" -ne 0 ]]; then
+            echo "Gradle exited with status $gradle_status." >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
+            exit "$gradle_status"
+          fi
+          apk="$(find smarttubetv/build/outputs/renamed_apks/stmobileRelease -maxdepth 1 -name "NewTube_${VERSION_NAME}_arm64-v8a.apk" -print -quit)"
+          [[ -n "$apk" && -f "$apk" ]] || { echo "::error::Expected ARM64 APK for version $VERSION_NAME was not produced."; exit 1; }
           mkdir -p "$GITHUB_WORKSPACE/dist"
-          apk="$(find smarttubetv/build/outputs/renamed_apks/stmobileRelease -maxdepth 1 -name 'NewTube_*_arm64-v8a.apk' -print -quit)"
-          [[ -n "$apk" && -f "$apk" ]] || { echo "::error::Expected ARM64 release APK was not produced."; exit 1; }
-          cp "$apk" "$GITHUB_WORKSPACE/dist/zTube-arm64-v8a.apk"
+          cp "$apk" "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk"
           aapt="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name aapt -type f | sort -V | tail -1)"
-          "$aapt" dump badging "$GITHUB_WORKSPACE/dist/zTube-arm64-v8a.apk" | grep -F "package: name='com.zahid.ztube'"
+          badging="$("$aapt" dump badging "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk")"
+          printf '%s\n' "$badging" | grep -F "package: name='com.zahid.ztube' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" || {
+            echo "::error::APK package/version does not match metadata read from ZIP."
+            exit 1
+          }
           apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f | sort -V | tail -1)"
-          "$apksigner" verify --verbose "$GITHUB_WORKSPACE/dist/zTube-arm64-v8a.apk"
+          "$apksigner" verify --verbose "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk"
+          echo "APK built and verified: zTube-${VERSION_NAME}-arm64-v8a.apk" >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
 
-      - name: Upload signed APK
-        uses: actions/upload-artifact@v4
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v7
         with:
-          name: zTube-arm64-v8a-${{ github.run_number }}
-          path: dist/zTube-arm64-v8a.apk
+          name: zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a-apk
+          path: dist/zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a.apk
           if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Upload build log artifact (.txt; always)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zTube-${{ needs.discover.outputs.version_name }}-build-log
+          path: dist/zTube-${{ needs.discover.outputs.version_name }}-build-log.txt
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Remove signing material
@@ -157,4 +295,6 @@ jobs:
         shell: bash
         env:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
-        run: rm -f "$SOURCE_ROOT/keystore.properties" "$RUNNER_TEMP/ztube-release.jks"
+        run: |
+          if [[ -n "${SOURCE_ROOT:-}" ]]; then rm -f "$SOURCE_ROOT/keystore.properties"; fi
+          rm -f "$RUNNER_TEMP/ztube-release.jks"
