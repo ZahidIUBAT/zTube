@@ -282,6 +282,36 @@ jobs:
           retention-days: 30
           compression-level: 0
 
+      - name: Run focused mobile UI regression tests
+        shell: bash
+        env:
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          ./gradlew --no-daemon --stacktrace :smarttubetv:testStmobileDebugUnitTest \
+            -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
+            --tests 'com.newtube.mobile.ui.common.FeedThumbnailPreloaderTest' \
+            --tests 'com.newtube.mobile.ui.common.SkeletonRevealTest' \
+            --tests 'com.newtube.mobile.ui.common.MotionLifecycleTest' \
+            --tests 'com.newtube.mobile.ui.browse.ThumbnailSizingTest' \
+            --tests 'com.newtube.mobile.ui.playback.LiveChatAdapterTest' \
+            --tests 'com.newtube.mobile.ui.playback.RelatedVideoAdapterTest' \
+            --tests 'com.newtube.mobile.ui.playback.PressIntentDetectorTest' \
+            2>&1 | tee "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
+
+      - name: Upload UI regression results (always)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zTube-${{ needs.discover.outputs.version_name }}-ui-regression-results
+          path: |
+            dist/zTube-${{ needs.discover.outputs.version_name }}-test-log.txt
+            ${{ steps.source.outputs.root }}/smarttubetv/build/test-results/testStmobileDebugUnitTest/
+            ${{ steps.source.outputs.root }}/smarttubetv/build/reports/tests/testStmobileDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: Upload build log artifact (.txt; always)
         if: always()
         uses: actions/upload-artifact@v7
