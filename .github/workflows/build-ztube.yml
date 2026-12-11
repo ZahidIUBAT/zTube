@@ -297,6 +297,7 @@ jobs:
             --tests 'com.newtube.mobile.ui.common.FeedThumbnailPreloaderTest' \
             --tests 'com.newtube.mobile.ui.common.SkeletonRevealTest' \
             --tests 'com.newtube.mobile.ui.common.MotionLifecycleTest' \
+            --tests 'com.newtube.mobile.ui.common.MobileThemeTest' \
             --tests 'com.newtube.mobile.ui.browse.ThumbnailSizingTest' \
             --tests 'com.newtube.mobile.ui.playback.LiveChatAdapterTest' \
             --tests 'com.newtube.mobile.ui.playback.RelatedVideoAdapterTest' \
