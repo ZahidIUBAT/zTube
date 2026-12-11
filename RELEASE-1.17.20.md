@@ -70,4 +70,16 @@ Retain 1.17.19 as the latest user-tested source fallback; remove obsolete 1.17.1
 
 ## CI outcome
 
-Pending the 1.17.20 run. The final APK/run and executed test totals will be recorded after checking the result.
+**SUCCESS** — https://github.com/ZahidIUBAT/zTube/actions/runs/48848458494
+
+- Source/build commit: `518740294e8aef88b5cac01acd3bb70825000a34`.
+- Signed ARM64 release build passed. The workflow checked package `com.zahid.ztube`, version 1.17.20 / 11720 and APK signature validity. No independent certificate comparison with the previous APK was performed.
+- **56 tests passed across 12 focused classes; 0 failures, 0 errors, 0 skipped.** This includes the prior 37 regressions and 19 newly added tests.
+- Machine-readable test check: https://github.com/ZahidIUBAT/zTube/runs/150213218303
+- Download artifact: `zTube-1.17.20-arm64-v8a-apk` from the successful run above.
+- Also uploaded: `zTube-1.17.20-ui-regression-results` (HTML/XML and test log) and `zTube-1.17.20-build-log`.
+- One preliminary run was cancelled to include a keyboard enter-transition lifecycle correction before handoff. Use the final successful run above.
+
+Compared with 1.17.19, the source archive has 5 added files, 11 modified files and no removed source files. This report-only update does not change the APK/source archive or trigger another release build.
+
+The build and tests establish compilation, packaging and the selected regression behavior. They do not establish physical-device smoothness, battery use, all dialog/keyboard interactions or complete functional correctness. The short phone checklist remains useful.
