@@ -20,7 +20,7 @@ Based on 1.17.19, which the user installed and reported as working and improving
 - Each index build has a cancellable one-shot UI request. Leaving the view cancels queued work, drops queued results and releases the view callback. A running build checks cancellation between pages rather than being interrupted during shared service/preference reads.
 - A result must belong to the exact current view, not merely a fragment that happens to have a view again after recreation.
 - The Clear action reflects input immediately, even before the settings index finishes loading.
-- Delayed keyboard requests are removed on pause/destruction and only show for a resumed, attached, focused input. Returning from a settings result retains the existing query/results behavior.
+- Delayed keyboard requests are removed on pause/destruction and only show for a resumed, attached, focused input. A request made during an enter transition is retried on resume instead of being silently lost. Returning from a settings result retains the existing query/results behavior.
 - Destroyed views release the adapter, scroll/insets listeners, search index and view references.
 
 ### Matching and highlighting
@@ -63,8 +63,8 @@ No measured speed, memory, battery, FPS or APK-size claim. Physical-device behav
 - File: `zTube-v1.17.20-Source.zip`
 - Internal version: 1.17.20 / 11720
 - Files: 1,414, under `zTube/`
-- Size: 12,266,401 bytes
-- SHA-256: `a133554dc41dce308e1db5c41d6bdbf275642c0ff60d1e0423a305ab59b52d98`
+- Size: 12,266,503 bytes
+- SHA-256: `e48a21728b00c351436625415ee0da9b0ef4f6d5d322efc9950d6e5dd34eb2e5`
 
 Retain 1.17.19 as the latest user-tested source fallback; remove obsolete 1.17.17 ZIP from the current root, keeping its Git history.
 
