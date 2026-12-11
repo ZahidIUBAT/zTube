@@ -36,15 +36,15 @@ No new app dependencies. No codec/network-stack, account, download, package ID, 
 ## Validation and automation
 
 Local checks passed:
-- Java syntax parsing for all 14 changed/added Java files (not Android compilation).
+- Java syntax parsing for all 15 changed/added Java files (not Android compilation).
 - All 261 XML files under the mobile source set parsed.
 - Resource-name uniqueness checks within edited values XML and presence of the new chat string in all five mobile locales.
 - ZIP CRC/integrity, internal version 1.17.19 / 11719, required build paths and executable gradlew.
 - Archive excludes submodule checkouts, generated build/Git trees, source ZIPs, local SDK configuration and signing-key file types.
 
-The workflow now runs seven focused UI regression classes after uploading the signed APK, and uploads their XML/HTML reports plus a separate test log. A regression failure fails the job while leaving the already-built APK artifact available for diagnosis. This is not the full Android test suite. Added/extended coverage includes chat batching/retention, queue payload notifications, thumbnail window sizing, preload cancellation, overlapping skeleton reveals and pop-animation lifecycle.
+The workflow now runs eight focused UI regression classes after uploading the signed APK, and uploads their XML/HTML reports plus a separate test log. A GitHub check also publishes compact test/compiler diagnostics readable through the GitHub API; the workflow requests checks:write for that purpose. A regression failure fails the job while leaving the already-built APK artifact available for diagnosis. This is not the full Android test suite. Added/extended coverage includes chat batching/retention, queue payload notifications, thumbnail window sizing, preload cancellation, overlapping skeleton reveals pop-animation lifecycle, and light/dark/pure-black palettes. A pre-existing test assertion referencing a removed Cast-button resource was repaired after the first CI attempt exposed it.
 
-CI status will be recorded below after the pushed run is checked. No local Android SDK/compiler build or physical-device profiling completed. A local JRE was obtained, but a JDK binary download was blocked; do not confuse syntax checks with executed tests. No measured startup, FPS, battery, RAM or APK-size improvement is claimed.
+The final CI run built and verified the signed ARM64 APK and passed all 37 selected test methods across eight classes (0 failures, 0 errors, 0 skipped). No local Android SDK/compiler build or physical-device profiling completed. A local JRE was obtained, but a JDK binary download was blocked; do not confuse syntax checks with executed tests. No measured startup, FPS, battery, RAM or APK-size improvement is claimed.
 
 ## One installation checklist
 
@@ -62,12 +62,23 @@ If something breaks, report the screen, action sequence and orientation/connecti
 - `zTube-v1.17.19-Source.zip`
 - Version code: 11719
 - Files: 1,409; rooted under `zTube/`
-- Size: 12,258,002 bytes
-- SHA-256: `3ec89c3cbb3ffda33db1a04e7d2e0f944e760ce07d3ca07169e8e3d7988c175a`
-- Compared with 1.17.18: 6 added files, 28 modified files, no source files removed.
+- Size: 12,258,885 bytes
+- SHA-256: `648599cd5c456e58ba2e4ffd8d38b295737a1514691a16b1634c21250892f558`
+- Compared with 1.17.18: 6 added files, 29 modified files, no source files removed.
 
 The 1.17.17 source is retained as the previously user-tested fallback; intermediate 1.17.18 source is removed from the current root but remains in Git history.
 
 ## CI outcome
 
-Pending the first 1.17.19 run.
+**SUCCESS** — https://github.com/ZahidIUBAT/zTube/actions/runs/48843783911
+
+- Source/build commit: `38640ae4d30fe150b9c563686f81cfa8fd42ce5a`.
+- Signed release build: passed; workflow verified package `com.zahid.ztube`, version `1.17.19`, code `11719`, and APK signature validity using apksigner. No independent certificate comparison to an older APK was performed.
+- UI regression suite: **37 tests, 0 failures, 0 errors, 0 skipped**, across eight classes.
+- Machine-readable check: https://github.com/ZahidIUBAT/zTube/runs/150196348064
+- Download artifact: `zTube-1.17.19-arm64-v8a-apk` from the successful run above.
+- Also available: `zTube-1.17.19-ui-regression-results` (HTML/XML and test log), and `zTube-1.17.19-build-log`.
+
+Earlier attempts built the APK but failed while compiling a pre-existing theme test that referenced a removed Cast color. The obsolete assertion was repaired, not restored to production. Download from the final successful run, not those diagnostic attempts. All attempts remain the same release version; only this final source hash is authoritative.
+
+Build/test success does not replace the physical-device checklist or prove measured performance improvement. No further source change is included in this report-only update.
