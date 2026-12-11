@@ -1,6 +1,6 @@
 # zTube 1.17.21 — downloads and offline reliability
 
-Status: candidate; CI build/regression validation pending. Keep user-tested 1.17.20 as fallback.
+Status: signed ARM64 APK built successfully; automated regression suite passed. Phone validation pending. Keep user-tested 1.17.20 as fallback.
 
 ## Changes
 - Strict resumed HTTP range/length checks, verified end-of-stream and safe full-response restart.
@@ -19,3 +19,15 @@ Existing registry format retained; no intended history migration. No package ide
 3. Interrupt a download (network off/on), Retry if needed; check it finishes and plays.
 4. Cancel a running download, then queue another; check cancellation is prompt and the next item starts.
 5. Share and delete a completed file; confirm the list and storage agree.
+
+## Verified build
+- Actions: https://github.com/ZahidIUBAT/zTube/actions/runs/48853289122
+- Build commit: `a10e6ffa78f28f6efc3be750893cd570b007e6e8`.
+- Regression check `150229764935`: **95 tests, 0 failures, 0 errors, 0 skipped** (UI plus downloads lane).
+- Download artifact: `zTube-1.17.21-arm64-v8a-apk` (48,173,661 compressed bytes).
+- Source: `zTube-v1.17.21-Source.zip`, 12,272,942 bytes, 1,419 files; ZIP CRC check passed.
+- Source SHA-256: `e1b42250e05ca1454a88f167ffcb73da6fa08492fc47216b188471ed92713110`.
+- Archive version: 1.17.21 / 11721. Archived and root workflows match; executable Gradle wrapper preserved.
+- All downloads Java sources/tests passed local syntax parsing; 261 mobile XML files parsed successfully.
+
+Automated tests do not substitute for Redmi storage-provider, real CDN, offline playback or foreground-service behavior checks. No measured performance or battery-life claims.
