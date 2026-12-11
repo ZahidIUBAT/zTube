@@ -294,6 +294,7 @@ jobs:
           cd "$SOURCE_ROOT"
           ./gradlew --no-daemon --stacktrace :smarttubetv:testStmobileDebugUnitTest \
             -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
+            --tests 'com.newtube.mobile.downloads.*Test' \
             --tests 'com.newtube.mobile.ui.common.FeedThumbnailPreloaderTest' \
             --tests 'com.newtube.mobile.ui.common.SkeletonRevealTest' \
             --tests 'com.newtube.mobile.ui.common.MotionLifecycleTest' \
