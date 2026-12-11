@@ -298,6 +298,10 @@ jobs:
             --tests 'com.newtube.mobile.ui.common.SkeletonRevealTest' \
             --tests 'com.newtube.mobile.ui.common.MotionLifecycleTest' \
             --tests 'com.newtube.mobile.ui.common.MobileThemeTest' \
+            --tests 'com.newtube.mobile.ui.common.UiRequestTest' \
+            --tests 'com.newtube.mobile.ui.settings.SettingsSearchTest' \
+            --tests 'com.newtube.mobile.ui.settings.SearchLayoutSizingTest' \
+            --tests 'com.newtube.mobile.ui.search.SearchTagAdapterTest' \
             --tests 'com.newtube.mobile.ui.browse.ThumbnailSizingTest' \
             --tests 'com.newtube.mobile.ui.playback.LiveChatAdapterTest' \
             --tests 'com.newtube.mobile.ui.playback.RelatedVideoAdapterTest' \
