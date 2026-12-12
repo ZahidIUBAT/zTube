@@ -243,6 +243,7 @@ jobs:
           echo 'Signing secrets are present; secret values are not logged.' >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
 
       - name: Build signed zTube APK (ARM64 only; capture log)
+        id: build_apk
         shell: bash
         env:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
@@ -283,6 +284,7 @@ jobs:
           echo "APK built and verified: zTube-${VERSION_NAME}-arm64-v8a.apk" >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
 
       - name: Verify release certificate and publish public APK identity
+        id: release_identity
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -290,6 +292,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
         run: |
           set -euo pipefail
+          exec > >(tee "$RUNNER_TEMP/release-identity.log") 2>&1
           python3 -m unittest discover -s .github/scripts -p 'test_*.py'
           cert="$RUNNER_TEMP/ztube-release-cert.der"
           trap 'rm -f "$cert"' EXIT
@@ -299,13 +302,30 @@ jobs:
           python3 .github/scripts/verify_release.py \
             "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk" "$cert" "$apksigner" \
             "dist/zTube-${VERSION_NAME}-verification.json"
+
+      - name: Publish release identity diagnostics
+        if: always() && steps.release_identity.outcome != 'skipped'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          VERIFY_OUTCOME: ${{ steps.release_identity.outcome }}
+        run: |
           python3 - <<'PY'
           import json, os, pathlib
           report = pathlib.Path('dist') / ('zTube-' + os.environ['VERSION_NAME'] + '-verification.json')
-          text = report.read_text()
+          if report.exists():
+              text = report.read_text()
+          else:
+              log = pathlib.Path(os.environ['RUNNER_TEMP']) / 'release-identity.log'
+              text = log.read_text(errors='replace')[-12000:] if log.exists() else 'Verification did not produce a report.'
+          for key in ['KEYSTORE_PASSWORD', 'KEY_ALIAS', 'GH_TOKEN']:
+              secret = os.environ.get(key, '')
+              if secret: text = text.replace(secret, '[redacted]')
           payload = {'name': 'Release APK identity', 'head_sha': os.environ['GITHUB_SHA'],
-                     'status': 'completed', 'conclusion': 'success',
-                     'output': {'title': 'Release signer and APK hashes', 'summary': '```json\n' + text + '\n```'}}
+                     'status': 'completed', 'conclusion': 'success' if os.environ['VERIFY_OUTCOME'] == 'success' else 'failure',
+                     'output': {'title': 'Release signer and APK verification', 'summary': '```text\n' + text + '\n```'}}
           path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'release-identity.json'
           path.write_text(json.dumps(payload))
           PY
@@ -323,6 +343,7 @@ jobs:
           compression-level: 0
 
       - name: Run focused mobile UI regression tests
+        if: always() && steps.build_apk.outcome == 'success'
         id: ui_tests
         timeout-minutes: 20
         shell: bash
