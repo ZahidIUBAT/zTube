@@ -9,8 +9,11 @@ blob=json.loads(subprocess.check_output(['gh','api','repos/shazamio/shazamio/git
 import base64
 clip.write_bytes(base64.b64decode(blob['content']))
 pcm=root/'shazam-sample.pcm'
-subprocess.run(['ffmpeg','-v','error','-i',str(clip),'-ss','30','-t','12','-ac','1','-ar','16000','-f','s16le',str(pcm)],check=True)
-if pcm.stat().st_size!=384000:raise RuntimeError('Fixture must yield 12 seconds')
+subprocess.run(['ffmpeg','-v','error','-ss','30','-i',str(clip),'-t','12','-ac','1','-ar','16000','-f','s16le',str(pcm)],check=True)
+data=pcm.read_bytes()
+# Sample-rate conversion may round the end by a handful of samples.
+if abs(len(data)-384000)>32:raise RuntimeError(f'Fixture must yield 12 seconds, got {len(data)} bytes')
+pcm.write_bytes((data+bytes(32))[:384000])
 uri=subprocess.check_output(['java','-cp',str(root/'shazam-classes'),'ShazamFingerprintCli',str(pcm)],text=True).strip()
 now=int(time.time()*1000)
 body=json.dumps({'signature':{'samplems':12000,'timestamp':now,'uri':uri},'timestamp':now,'timezone':'Etc/UTC'}).encode()
