@@ -356,6 +356,8 @@ jobs:
             -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
             --tests 'com.newtube.mobile.downloads.*Test' \
             --tests 'com.newtube.mobile.links.*Test' \
+            --tests 'com.newtube.mobile.LaunchMilestonesTest' \
+            --tests 'com.newtube.mobile.SessionWarmupGateTest' \
             --tests 'com.newtube.mobile.ui.common.FeedThumbnailPreloaderTest' \
             --tests 'com.newtube.mobile.ui.common.SkeletonRevealTest' \
             --tests 'com.newtube.mobile.ui.common.MotionLifecycleTest' \
