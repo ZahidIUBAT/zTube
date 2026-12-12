@@ -32,14 +32,15 @@ import asyncio, io, wave
 from shazamio_core import Recognizer
 wav=io.BytesIO()
 with wave.open(wav,'wb') as output:
-    output.setparams((1,2,16000,0,'NONE',''));output.writeframes(data)
+    output.setparams((1,2,16000,0,'NONE',''));output.writeframes(pcm.read_bytes())
 async def reference():return await Recognizer(12).recognize_bytes(wav.getvalue())
 reference_signature=asyncio.run(reference())
 reference_body=json.loads(body)
 reference_body['signature']['uri']=reference_signature.signature.uri
 reference_body['signature']['samplems']=reference_signature.signature.samples
 time.sleep(2)
-reference_request=urllib.request.Request(url,json.dumps(reference_body).encode(),headers=dict(request.headers))
+reference_url=url.split('/tag/')[0]+'/tag/'+str(uuid.uuid4())+'/'+str(uuid.uuid4())+'?'+url.split('?',1)[1]
+reference_request=urllib.request.Request(reference_url,json.dumps(reference_body).encode(),headers=dict(request.headers))
 with urllib.request.urlopen(reference_request,timeout=22) as response:
     reference_data=response.read(262145)
 if len(reference_data)>262144:raise RuntimeError('Reference response too large')
