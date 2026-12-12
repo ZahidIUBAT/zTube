@@ -1,4 +1,4 @@
-"""Offline Java/Rust golden comparison using synthetic chirps + deterministic noise."""
+"""Offline Java/NumPy golden comparison using synthetic chirps + deterministic noise."""
 import base64, json, math, os, pathlib, struct, subprocess, zipfile
 root=pathlib.Path(os.environ['RUNNER_TEMP']);pcm=[];state=123456789
 for i in range(128000):
@@ -21,7 +21,7 @@ def version(path):
 with zipfile.ZipFile(max(archives,key=version)) as archive:
     expected=json.loads(archive.read('zTube/smarttubetv/src/test/resources/recognition/chirps-peaks.json'))
 agrees=sum(any(a[0]==p[0] and a[1]==p[1] and abs(a[2]-p[2])<=2 and abs(a[3]-p[3])<=1 for a in actual) for p in expected)
-print(f'Independent Rust golden / Java agreement: {agrees}/{len(expected)}; Java peaks: {len(actual)}')
+print(f'Independent NumPy golden / Java agreement: {agrees}/{len(expected)}; Java peaks: {len(actual)}')
 if agrees<len(expected)*.99 or abs(len(actual)-len(expected))>len(expected)*.01:
     missing=[p for p in expected if not any(a[0]==p[0] and a[1]==p[1] and abs(a[2]-p[2])<=2 and abs(a[3]-p[3])<=1 for a in actual)]
     print('First unmatched reference peaks:',missing[:8])
