@@ -6,7 +6,7 @@ on:
       - '.github/workflows/shazam-recognition-smoke.yml'
       - '.github/scripts/shazam_live_smoke.py'
       - '.github/scripts/ShazamFingerprintCli.java'
-      - 'zTube-v1.17.42-Source.zip'
+      - 'zTube*.zip'
 permissions:
   contents: read
   checks: write
@@ -25,7 +25,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/shazam-classes"
-          unzip -p zTube-v1.17.42-Source.zip zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/search/recognition/ShazamFingerprint.java > "$RUNNER_TEMP/ShazamFingerprint.java"
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          archives=list(pathlib.Path('.').glob('zTube*.zip'))
+          def version(path):
+              with zipfile.ZipFile(path) as archive:return int(archive.read('zTube/BUILD_VERSION.txt').decode().splitlines()[1])
+          with zipfile.ZipFile(max(archives,key=version)) as archive:
+              pathlib.Path(os.environ['RUNNER_TEMP'],'ShazamFingerprint.java').write_bytes(archive.read('zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/search/recognition/ShazamFingerprint.java'))
+          PY
           javac -d "$RUNNER_TEMP/shazam-classes" "$RUNNER_TEMP/ShazamFingerprint.java" .github/scripts/ShazamFingerprintCli.java
       - name: Install public-fixture audio decoder
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg

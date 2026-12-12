@@ -47,6 +47,8 @@ if len(reference_data)>262144:raise RuntimeError('Reference response too large')
 reference_result=json.loads(reference_data);reference_track=reference_result.get('track',{})
 if not reference_result.get('matches') or not track.get('key') or track['key']!=reference_track.get('key'):
     raise RuntimeError('Java and independent Rust reference did not identify the same track')
+if track['key']!='482734446' or track['title']!='I Will Survive' or track.get('subtitle')!='Gloria Gaynor':
+    raise RuntimeError('Public fixture identity changed from the independently verified song')
 print('Java/Rust independently identified track key:',track['key'])
 summary='Live Shazam match: '+track['title']+' — '+track.get('subtitle','')+'\n\nExact APK Java fingerprint code and independent Rust reference agree; approximately 12-second public upstream clip. No device microphone test.\n'
 print(summary)
