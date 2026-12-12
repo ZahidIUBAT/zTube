@@ -12,7 +12,7 @@ def audit(root):
     failures = []
     java_count = xml_count = 0
     forbidden = re.compile(
-        r"\b(?:NetPath|LaunchMilestones|DiagnosticLog|DiagnosticRedactor|NetworkDiagnostics|"
+        r"\b(?:mUiTest|mComposeUiTest|NetPath|LaunchMilestones|DiagnosticLog|DiagnosticRedactor|NetworkDiagnostics|"
         r"BenchTicker|OpenPhaseLog|VideoRungLog|Media3DebugInfoManager|DebugMediaShaper|"
         r"DebugHostBlackhole|DebugBotWall|SourceBuildTiming|TimingListener)\b|"
         r"\b(?:setContentDescription|setImportantForAccessibility|setAccessibilityDelegate|"
