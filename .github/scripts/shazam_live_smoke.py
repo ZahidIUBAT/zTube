@@ -26,8 +26,10 @@ with urllib.request.urlopen(request,timeout=22) as response:
 if len(data)>262144:raise RuntimeError('Response too large')
 result=json.loads(data);track=result.get('track',{})
 if not result.get('matches') or not track.get('title'):raise RuntimeError('Shazam did not identify the public clip')
-# Known upstream example is Gloria; require identity, not just an arbitrary nonempty response.
-if 'gloria' not in track['title'].lower():raise RuntimeError('Unexpected track for Gloria fixture')
+print('Public fixture match:',track['title'],'—',track.get('subtitle',''),'[track key:',track.get('key',''),']')
+# The fixture filename is not authoritative track metadata. Pin the independently
+# verified track key below once inspected, rather than guessing from its filename.
+if 'gloria' not in track['title'].lower():raise RuntimeError('Inspect the returned public-fixture identity before pinning it')
 summary='Live Shazam match: '+track['title']+' — '+track.get('subtitle','')+'\n\nExact APK Java fingerprint code, approximately 12-second public upstream clip. No device microphone test.\n'
 print(summary)
 with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:out.write(summary)
