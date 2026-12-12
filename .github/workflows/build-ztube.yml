@@ -371,7 +371,7 @@ jobs:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
         run: python3 .github/scripts/audit_runtime_surface.py "$SOURCE_ROOT"
 
-      - name: Run focused mobile UI regression tests
+      - name: Run comprehensive mobile and shared regression tests
         if: always() && steps.build_apk.outcome == 'success'
         id: ui_tests
         timeout-minutes: 20
@@ -383,49 +383,11 @@ jobs:
           cd "$SOURCE_ROOT"
           ./gradlew --no-daemon --stacktrace :smarttubetv:testStmobileDebugUnitTest \
             -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
-            --tests 'com.newtube.mobile.downloads.*Test' \
-            --tests 'com.newtube.mobile.links.*Test' \
-            --tests 'com.newtube.mobile.FirstFrameTasksTest' \
-            --tests 'com.newtube.mobile.player.PlaybackSessionTest' \
-            --tests 'com.newtube.mobile.player.MediaHttpClientTest' \
-            --tests 'com.newtube.mobile.player.MediaPathRoutingTest' \
-            --tests 'com.newtube.mobile.player.Media3SeekBufferingTest' \
-            --tests 'com.newtube.mobile.player.SabrPlayerControllerTest' \
-            --tests 'com.newtube.mobile.SessionWarmupGateTest' \
-            --tests 'com.newtube.mobile.ui.common.FeedThumbnailPreloaderTest' \
-            --tests 'com.newtube.mobile.ui.common.SkeletonRevealTest' \
-            --tests 'com.newtube.mobile.ui.common.MotionLifecycleTest' \
-            --tests 'com.newtube.mobile.ui.common.MobileThemeTest' \
-            --tests 'com.newtube.mobile.ui.common.UiRequestTest' \
-            --tests 'com.newtube.mobile.ui.common.PageSequenceTest' \
-            --tests 'com.newtube.mobile.ui.common.FeedCacheTest' \
-            --tests 'com.newtube.mobile.ui.common.FeedCacheStorageTest' \
-            --tests 'com.newtube.mobile.ui.common.FeedSwapWarmupTest' \
-            --tests 'com.newtube.mobile.ui.playback.CommentsAdapterTest' \
-            --tests 'com.newtube.mobile.ui.settings.SettingsSearchTest' \
-            --tests 'com.newtube.mobile.ui.settings.SearchLayoutSizingTest' \
-            --tests 'com.newtube.mobile.ui.search.SearchTagAdapterTest' \
-            --tests 'com.newtube.mobile.ui.browse.ThumbnailSizingTest' \
-            --tests 'com.newtube.mobile.ui.playback.LiveChatAdapterTest' \
-            --tests 'com.newtube.mobile.ui.playback.RelatedVideoAdapterTest' \
-            --tests 'com.newtube.mobile.ui.playback.PressIntentDetectorTest' \
-            --tests 'com.newtube.mobile.ui.common.FrameGateTest' \
-            --tests 'com.newtube.mobile.ui.common.ChannelAvatarsTest' \
-            --tests 'com.newtube.mobile.ui.common.FilteredPageTopUpTest' \
-            --tests 'com.newtube.mobile.ui.playback.PlaybackTimeTextTest' \
-            --tests 'com.newtube.mobile.ui.playback.PlayerSheetRowsTest' \
-            --tests 'com.newtube.mobile.ui.playback.PlayerTimeBarTest' \
-            --tests 'com.newtube.mobile.ui.playback.ControlsStripTest' \
-            --tests 'com.newtube.mobile.ui.playback.PlayerContainerLayoutTest' \
-            --tests 'com.newtube.mobile.ui.playback.WatchRootLayoutTest' \
-            --tests 'com.newtube.mobile.ui.playback.BackgroundModePolicyTest' \
-            --tests 'com.newtube.mobile.ui.playback.DeferredPlaybackUiTest' \
-            --tests 'com.newtube.mobile.ui.playback.NotificationArtworkTest' \
-            --tests 'com.newtube.mobile.ui.playback.OrientationHandBackTest' \
-            --tests 'com.newtube.mobile.ui.playback.RatingUndoTest' \
-            --tests 'com.newtube.mobile.ui.playback.WatchMetadataGateTest' \
-            --tests 'com.newtube.mobile.ui.playback.AudioTrackChoicesTest' \
+            --tests 'com.newtube.mobile.*Test' \
             2>&1 | tee "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
+          ./gradlew --no-daemon --stacktrace :common:testDebugUnitTest \
+            -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
+            2>&1 | tee -a "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
 
       - name: Publish readable UI test diagnostics
         if: always() && steps.ui_tests.outcome != 'skipped'
@@ -440,13 +402,13 @@ jobs:
           root = pathlib.Path(os.environ['SOURCE_ROOT'])
           suites = []
           details = []
-          for name in glob.glob(str(root / 'smarttubetv/build/test-results/testStmobileDebugUnitTest/TEST-*.xml')):
+          for name in glob.glob(str(root / 'smarttubetv/build/test-results/testStmobileDebugUnitTest/TEST-*.xml')) + glob.glob(str(root / 'common/build/test-results/testDebugUnitTest/TEST-*.xml')):
               suite = ET.parse(name).getroot()
               suites.append(suite)
               for case in suite.findall('testcase'):
                   for failure in list(case.findall('failure')) + list(case.findall('error')):
                       details.append(case.get('classname', '') + '.' + case.get('name', '') + '\n' + (failure.text or '')[:2500])
-          summary = 'Focused UI tests: ' + os.environ['TEST_OUTCOME'] + '\n\n'
+          summary = 'Mobile/shared tests: ' + os.environ['TEST_OUTCOME'] + '\n\n'
           if suites:
               totals = {key: sum(int(s.get(key, '0')) for s in suites) for key in ['tests', 'failures', 'errors', 'skipped']}
               summary += json.dumps(totals) + '\n\n'
@@ -475,6 +437,8 @@ jobs:
             dist/zTube-${{ needs.discover.outputs.version_name }}-test-log.txt
             ${{ steps.source.outputs.root }}/smarttubetv/build/test-results/testStmobileDebugUnitTest/
             ${{ steps.source.outputs.root }}/smarttubetv/build/reports/tests/testStmobileDebugUnitTest/
+            ${{ steps.source.outputs.root }}/common/build/test-results/testDebugUnitTest/
+            ${{ steps.source.outputs.root }}/common/build/reports/tests/testDebugUnitTest/
           if-no-files-found: warn
           retention-days: 30
 
