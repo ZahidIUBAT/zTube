@@ -10,9 +10,10 @@ import sys
 
 
 def signer_digest(output):
-    signers = re.findall(r'^Signer #\d+ certificate SHA-256 digest: ([0-9a-fA-F]{64})\s*$', output, re.M)
-    if len(signers) != 1:
-        raise ValueError('Expected exactly one APK signer certificate')
+    signers = re.findall(r'^Signer[^\r\n]* certificate SHA-256 digest: ([0-9a-fA-F]{64})[ \t]*$', output, re.M)
+    if not signers or len(set(value.lower() for value in signers)) != 1:
+        lines = [line for line in output.splitlines() if 'certificate SHA-256' in line]
+        raise ValueError('Expected one distinct APK signer certificate; public digest lines: ' + repr(lines))
     return signers[0].lower()
 
 
