@@ -6,6 +6,7 @@ on:
       - '.github/workflows/shazam-recognition-smoke.yml'
       - '.github/scripts/shazam_live_smoke.py'
       - '.github/scripts/ShazamFingerprintCli.java'
+      - '.github/scripts/shazam_fingerprint_compare.py'
       - 'zTube*.zip'
 permissions:
   contents: read
@@ -44,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          python3 .github/scripts/shazam_live_smoke.py 2>&1 | tee "$RUNNER_TEMP/shazam-smoke.log"
+          { python3 .github/scripts/shazam_fingerprint_compare.py && python3 .github/scripts/shazam_live_smoke.py; } 2>&1 | tee "$RUNNER_TEMP/shazam-smoke.log"
       - name: Publish readable live recognition diagnostics
         if: always()
         env:
