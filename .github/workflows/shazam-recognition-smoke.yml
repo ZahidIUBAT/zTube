@@ -9,6 +9,7 @@ on:
       - 'zTube-v1.17.42-Source.zip'
 permissions:
   contents: read
+  checks: write
 jobs:
   recognize-public-example:
     runs-on: ubuntu-24.04
@@ -29,4 +30,20 @@ jobs:
       - name: Recognize public Gloria fixture with Shazam
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/scripts/shazam_live_smoke.py
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 .github/scripts/shazam_live_smoke.py 2>&1 | tee "$RUNNER_TEMP/shazam-smoke.log"
+      - name: Publish readable live recognition diagnostics
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          path=pathlib.Path(os.environ['RUNNER_TEMP'])/'shazam-smoke.log'
+          text=path.read_text()[-12000:] if path.exists() else 'Live step did not run.'
+          payload={'name':'Shazam live recognition details','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if os.environ['OUTCOME']=='success' else 'failure','output':{'title':'Public-clip Shazam recognition','summary':'```text\n'+text+'\n```'}}
+          subprocess.run(['gh','api','--method','POST','repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs','--input','-'],input=json.dumps(payload),text=True,check=True,stdout=subprocess.DEVNULL)
+          PY
