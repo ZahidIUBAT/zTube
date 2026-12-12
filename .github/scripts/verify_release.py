@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the public APK signer against an exported configured-key certificate and optional pin."""
+"""Verify the public APK signer against an exported configured-key certificate and mandatory pin."""
 import hashlib
 import json
 import os
@@ -19,7 +19,7 @@ def signer_digest(output):
 
 def verify_pin(actual, pin):
     pin = pin.strip().lower()
-    if pin and (not re.fullmatch(r'[0-9a-f]{64}', pin) or pin != actual):
+    if not re.fullmatch(r'[0-9a-f]{64}', pin) or pin != actual:
         raise ValueError('APK signing certificate does not match the pinned baseline')
 
 
@@ -32,7 +32,7 @@ def main():
     if actual != configured:
         raise ValueError('APK signer differs from configured release-key certificate')
     pin_file = Path('.github/release-signing.sha256')
-    pin = pin_file.read_text().strip() if pin_file.exists() else ''
+    pin = pin_file.read_text().strip()
     verify_pin(actual, pin)
     report = {'package': 'com.zahid.ztube', 'version': os.environ['VERSION_NAME'],
               'version_code': int(os.environ['VERSION_CODE']), 'apk': apk.name,

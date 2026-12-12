@@ -25,7 +25,7 @@ class SigningTests(unittest.TestCase):
     def test_changed_or_invalid_pin_fails(self):
         for pin in ['b' * 64, 'not-a-hash']:
             with self.assertRaises(ValueError): verify_pin('a' * 64, pin)
-    def test_bootstrap_without_pin(self):
-        verify_pin('a' * 64, '')
+    def test_missing_pin_fails_closed(self):
+        with self.assertRaises(ValueError): verify_pin('a' * 64, '')
 
 if __name__ == '__main__': unittest.main()
