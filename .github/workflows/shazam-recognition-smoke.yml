@@ -27,6 +27,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/shazam-classes"
           unzip -p zTube-v1.17.42-Source.zip zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/search/recognition/ShazamFingerprint.java > "$RUNNER_TEMP/ShazamFingerprint.java"
           javac -d "$RUNNER_TEMP/shazam-classes" "$RUNNER_TEMP/ShazamFingerprint.java" .github/scripts/ShazamFingerprintCli.java
+      - name: Install public-fixture audio decoder
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Recognize public Gloria fixture with Shazam
         env:
           GH_TOKEN: ${{ github.token }}
