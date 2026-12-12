@@ -2,7 +2,16 @@
 
 ## Status
 
-Candidate under comprehensive CI verification. Not yet a final APK handoff.
+**Ready for device performance testing.** Signed release build and expanded regressions passed.
+
+- [Download the signed ARM64 APK artifact](https://github.com/ZahidIUBAT/zTube/actions/runs/48934609470/artifacts/16598929172) and extract `zTube-1.17.28-arm64-v8a.apk`.
+- [Successful CI run](https://github.com/ZahidIUBAT/zTube/actions/runs/48934609470), source commit `93db3269a8f1c40cf1b0a7149d7d6d88d17c15c9`.
+- Version **1.17.28 / 11728**; package `com.zahid.ztube`; non-debuggable ARM64-only release validation passed.
+- APK SHA256: `dff276e466a5191cfc5cdb651f78bb651902f0c76758a3f205a016d555623608`.
+- Signer SHA256: `accb443d86203ed252fee854b70788b5425966267857d44ccc93b576a54ac442`; configured signing key and pinned baseline both match. This is not an independent comparison against the APK currently installed on your phone.
+- Source ZIP SHA256: `99b2cf5287717a3ea983887a8e85da5e713f17e31d8f2e16470c887abef393db` (1,357 files; 5,463,700 bytes).
+
+Use the artifact from this successful run, not an earlier 1.17.28 candidate run.
 
 This is a consolidated readiness release after 1.17.27, not a claim of measured performance improvement. Device measurements will be performed by the owner after handoff. Source remains in the repository-root `zTube-v1.17.28-Source.zip` (version code `11728`). Custom runtime diagnostics/accessibility additions removed in 1.17.27 remain removed.
 
@@ -39,11 +48,15 @@ Existing compatibility callbacks without a mobile surface (TV-only transforms/ba
 
 ## Verification
 
-Pending final build/test results. CI was widened from the previous focused suite to **all mobile unit-test classes and the complete shared-module unit-test suite**. Old tests that expected retired shell properties to alter codec/preload/buffer/resume policy were changed to verify those properties no longer override production behavior; the removed knobs were not restored.
+**Final CI result: 1,199 tests, 0 failures, 0 errors, 1 skipped (1,198 passed).** The skip is the existing opt-in, fixture-dependent offline source-build benchmark; no runtime hook was restored and no failing regression was disabled. [Test reports](https://github.com/ZahidIUBAT/zTube/actions/runs/48934609470/artifacts/16599099344). Release identity Check `150506604435`; combined regression Check `150507585520`.
+
+CI was widened from the previous focused suite to **all mobile unit-test classes and the complete shared-module unit-test suite**. Old tests that expected retired shell properties to alter codec/preload/buffer/resume policy were changed to verify those properties no longer override production behavior; the removed knobs were not restored.
 
 Added regressions cover deep-feed sync work/duplicates/hash collisions, shared list mutations, transition expiry/ownership, chat visibility lifecycle, sign-in timers, QR wrapper validation, and majority-title inference.
 
-Local checks: all candidate Java/XML syntax parsed, runtime-surface removal guard passed, source ZIP CRC/version/wrapper mode/parity checked, and 9 release-verifier tests passed. No physical-device performance/security/vulnerability certification is implied.
+Local checks: all candidate Java/XML syntax parsed, runtime-surface removal guard passed (163 mobile Java / 251 mobile XML files), source ZIP CRC/version/wrapper mode/parity checked, and 9 release-verifier tests passed. CI also passed its mandatory runtime-surface audit.
+
+Verification caught and corrected three test-fixture/expectation problems before this successful run: an attempted subclass of the final Video model, a framework pause dispatched on an uncreated test Activity, and a stale assertion expecting a removed diagnostic log. The timer test isolates cancellation/rearming; chat lifecycle is exercised with a created FragmentActivity. These automated checks are not a substitute for the real-device lifecycle pass. No physical-device performance/security/vulnerability certification is implied.
 
 ## Performance-test handoff
 
