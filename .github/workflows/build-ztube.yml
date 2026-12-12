@@ -301,6 +301,9 @@ jobs:
             --tests 'com.newtube.mobile.ui.common.MobileThemeTest' \
             --tests 'com.newtube.mobile.ui.common.UiRequestTest' \
             --tests 'com.newtube.mobile.ui.common.PageSequenceTest' \
+            --tests 'com.newtube.mobile.ui.common.FeedCacheTest' \
+            --tests 'com.newtube.mobile.ui.common.FeedCacheStorageTest' \
+            --tests 'com.newtube.mobile.ui.common.FeedSwapWarmupTest' \
             --tests 'com.newtube.mobile.ui.playback.CommentsAdapterTest' \
             --tests 'com.newtube.mobile.ui.settings.SettingsSearchTest' \
             --tests 'com.newtube.mobile.ui.settings.SearchLayoutSizingTest' \
