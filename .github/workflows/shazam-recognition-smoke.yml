@@ -1,0 +1,26 @@
+name: Live Shazam recognition smoke test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recognize-public-example:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Extract and compile exact app fingerprint implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shazam-classes"
+          unzip -p zTube-v1.17.42-Source.zip zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/search/recognition/ShazamFingerprint.java > "$RUNNER_TEMP/ShazamFingerprint.java"
+          javac -d "$RUNNER_TEMP/shazam-classes" "$RUNNER_TEMP/ShazamFingerprint.java" .github/scripts/ShazamFingerprintCli.java
+      - name: Recognize public Gloria fixture with Shazam
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/shazam_live_smoke.py
