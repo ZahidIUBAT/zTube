@@ -1,0 +1,18 @@
+import unittest
+from verify_release import signer_digest, verify_pin
+
+class SigningTests(unittest.TestCase):
+    def test_one_signer(self):
+        self.assertEqual('a' * 64, signer_digest('Signer #1 certificate SHA-256 digest: ' + 'A' * 64 + '\n'))
+    def test_missing_or_multiple_signers_fail(self):
+        for value in ['', 'bad', ('Signer #1 certificate SHA-256 digest: ' + 'a' * 64 + '\n') * 2]:
+            with self.assertRaises(ValueError): signer_digest(value)
+    def test_pin_matches(self):
+        verify_pin('a' * 64, 'A' * 64 + '\n')
+    def test_changed_or_invalid_pin_fails(self):
+        for pin in ['b' * 64, 'not-a-hash']:
+            with self.assertRaises(ValueError): verify_pin('a' * 64, pin)
+    def test_bootstrap_without_pin(self):
+        verify_pin('a' * 64, '')
+
+if __name__ == '__main__': unittest.main()

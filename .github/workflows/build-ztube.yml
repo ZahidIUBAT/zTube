@@ -270,15 +270,54 @@ jobs:
             echo "::error::APK package/version does not match metadata read from ZIP."
             exit 1
           }
+          printf '%s\n' "$badging" | grep -Fx "native-code: 'arm64-v8a'" || {
+            echo "::error::APK contains unexpected native ABIs."
+            exit 1
+          }
+          if printf '%s\n' "$badging" | grep -q '^application-debuggable'; then
+            echo "::error::Release APK must not be debuggable."
+            exit 1
+          fi
           apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f | sort -V | tail -1)"
           "$apksigner" verify --verbose "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk"
           echo "APK built and verified: zTube-${VERSION_NAME}-arm64-v8a.apk" >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
+
+      - name: Verify release certificate and publish public APK identity
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+          cert="$RUNNER_TEMP/ztube-release-cert.der"
+          trap 'rm -f "$cert"' EXIT
+          keytool -exportcert -keystore "$RUNNER_TEMP/ztube-release.jks" -alias "$KEY_ALIAS" \
+            -storepass:env KEYSTORE_PASSWORD -file "$cert" >/dev/null
+          apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f | sort -V | tail -1)"
+          python3 .github/scripts/verify_release.py \
+            "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk" "$cert" "$apksigner" \
+            "dist/zTube-${VERSION_NAME}-verification.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          report = pathlib.Path('dist') / ('zTube-' + os.environ['VERSION_NAME'] + '-verification.json')
+          text = report.read_text()
+          payload = {'name': 'Release APK identity', 'head_sha': os.environ['GITHUB_SHA'],
+                     'status': 'completed', 'conclusion': 'success',
+                     'output': {'title': 'Release signer and APK hashes', 'summary': '```json\n' + text + '\n```'}}
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'release-identity.json'
+          path.write_text(json.dumps(payload))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/release-identity.json" --silent
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a-apk
-          path: dist/zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a.apk
+          path: |
+            dist/zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a.apk
+            dist/zTube-${{ needs.discover.outputs.version_name }}-verification.json
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
@@ -312,6 +351,22 @@ jobs:
             --tests 'com.newtube.mobile.ui.playback.LiveChatAdapterTest' \
             --tests 'com.newtube.mobile.ui.playback.RelatedVideoAdapterTest' \
             --tests 'com.newtube.mobile.ui.playback.PressIntentDetectorTest' \
+            --tests 'com.newtube.mobile.ui.common.FrameGateTest' \
+            --tests 'com.newtube.mobile.ui.common.ChannelAvatarsTest' \
+            --tests 'com.newtube.mobile.ui.common.FilteredPageTopUpTest' \
+            --tests 'com.newtube.mobile.ui.playback.PlaybackTimeTextTest' \
+            --tests 'com.newtube.mobile.ui.playback.PlayerSheetRowsTest' \
+            --tests 'com.newtube.mobile.ui.playback.PlayerTimeBarTest' \
+            --tests 'com.newtube.mobile.ui.playback.ControlsStripTest' \
+            --tests 'com.newtube.mobile.ui.playback.PlayerContainerLayoutTest' \
+            --tests 'com.newtube.mobile.ui.playback.WatchRootLayoutTest' \
+            --tests 'com.newtube.mobile.ui.playback.BackgroundModePolicyTest' \
+            --tests 'com.newtube.mobile.ui.playback.DeferredPlaybackUiTest' \
+            --tests 'com.newtube.mobile.ui.playback.NotificationArtworkTest' \
+            --tests 'com.newtube.mobile.ui.playback.OrientationHandBackTest' \
+            --tests 'com.newtube.mobile.ui.playback.RatingUndoTest' \
+            --tests 'com.newtube.mobile.ui.playback.WatchMetadataGateTest' \
+            --tests 'com.newtube.mobile.ui.playback.AudioTrackChoicesTest' \
             2>&1 | tee "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
 
       - name: Publish readable UI test diagnostics
