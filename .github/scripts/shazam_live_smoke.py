@@ -26,11 +26,28 @@ with urllib.request.urlopen(request,timeout=22) as response:
 if len(data)>262144:raise RuntimeError('Response too large')
 result=json.loads(data);track=result.get('track',{})
 if not result.get('matches') or not track.get('title'):raise RuntimeError('Shazam did not identify the public clip')
-print('Public fixture match:',track['title'],'—',track.get('subtitle',''),'[track key:',track.get('key',''),']')
-# The fixture filename is not authoritative track metadata. Pin the independently
-# verified track key below once inspected, rather than guessing from its filename.
-if 'gloria' not in track['title'].lower():raise RuntimeError('Inspect the returned public-fixture identity before pinning it')
-summary='Live Shazam match: '+track['title']+' — '+track.get('subtitle','')+'\n\nExact APK Java fingerprint code, approximately 12-second public upstream clip. No device microphone test.\n'
+# Independently fingerprint the SAME PCM using the MIT Rust implementation and
+# require both implementations to resolve to the same service track, not a guessed filename.
+import asyncio, io, wave
+from shazamio_core import Recognizer
+wav=io.BytesIO()
+with wave.open(wav,'wb') as output:
+    output.setparams((1,2,16000,0,'NONE',''));output.writeframes(data)
+async def reference():return await Recognizer(12).recognize_bytes(wav.getvalue())
+reference_signature=asyncio.run(reference())
+reference_body=json.loads(body)
+reference_body['signature']['uri']=reference_signature.signature.uri
+reference_body['signature']['samplems']=reference_signature.signature.samples
+time.sleep(2)
+reference_request=urllib.request.Request(url,json.dumps(reference_body).encode(),headers=dict(request.headers))
+with urllib.request.urlopen(reference_request,timeout=22) as response:
+    reference_data=response.read(262145)
+if len(reference_data)>262144:raise RuntimeError('Reference response too large')
+reference_result=json.loads(reference_data);reference_track=reference_result.get('track',{})
+if not reference_result.get('matches') or not track.get('key') or track['key']!=reference_track.get('key'):
+    raise RuntimeError('Java and independent Rust reference did not identify the same track')
+print('Java/Rust independently identified track key:',track['key'])
+summary='Live Shazam match: '+track['title']+' — '+track.get('subtitle','')+'\n\nExact APK Java fingerprint code and independent Rust reference agree; approximately 12-second public upstream clip. No device microphone test.\n'
 print(summary)
 with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:out.write(summary)
 clip.unlink();pcm.unlink()

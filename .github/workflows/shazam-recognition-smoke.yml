@@ -29,6 +29,8 @@ jobs:
           javac -d "$RUNNER_TEMP/shazam-classes" "$RUNNER_TEMP/ShazamFingerprint.java" .github/scripts/ShazamFingerprintCli.java
       - name: Install public-fixture audio decoder
         run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install independent fingerprint reference
+        run: python3 -m pip install 'shazamio_core==2.0.0'
       - name: Recognize public Gloria fixture with Shazam
         env:
           GH_TOKEN: ${{ github.token }}
