@@ -354,6 +354,21 @@ jobs:
           PY
           gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/release-identity.json" --silent
 
+      - name: Inventory release APK contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/apk_inventory.py "dist/zTube-${VERSION_NAME}-arm64-v8a.apk" "dist/zTube-${VERSION_NAME}-inventory.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          text = pathlib.Path('dist/zTube-' + os.environ['VERSION_NAME'] + '-inventory.json').read_text()
+          payload = {'name': 'Release APK contents', 'head_sha': os.environ['GITHUB_SHA'],
+                     'status': 'completed', 'conclusion': 'success',
+                     'output': {'title': 'Read-only size and packaging inventory', 'summary': '```json\n' + text + '\n```'}}
+          pathlib.Path(os.environ['RUNNER_TEMP'] + '/apk-inventory-check.json').write_text(json.dumps(payload))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/apk-inventory-check.json" --silent
+
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v7
         with:
@@ -361,6 +376,7 @@ jobs:
           path: |
             dist/zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a.apk
             dist/zTube-${{ needs.discover.outputs.version_name }}-verification.json
+            dist/zTube-${{ needs.discover.outputs.version_name }}-inventory.json
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
