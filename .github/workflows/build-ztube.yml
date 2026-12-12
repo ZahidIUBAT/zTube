@@ -342,6 +342,12 @@ jobs:
           retention-days: 30
           compression-level: 0
 
+      - name: Audit removed runtime surface
+        if: steps.build_apk.outcome == 'success'
+        env:
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+        run: python3 .github/scripts/audit_runtime_surface.py "$SOURCE_ROOT"
+
       - name: Run focused mobile UI regression tests
         if: always() && steps.build_apk.outcome == 'success'
         id: ui_tests
