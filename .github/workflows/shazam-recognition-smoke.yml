@@ -1,6 +1,12 @@
 name: Live Shazam recognition smoke test
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/shazam-recognition-smoke.yml'
+      - '.github/scripts/shazam_live_smoke.py'
+      - '.github/scripts/ShazamFingerprintCli.java'
+      - 'zTube-v1.17.42-Source.zip'
 permissions:
   contents: read
 jobs:
