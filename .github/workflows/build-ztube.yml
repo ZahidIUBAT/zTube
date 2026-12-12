@@ -283,6 +283,29 @@ jobs:
           "$apksigner" verify --verbose "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk"
           echo "APK built and verified: zTube-${VERSION_NAME}-arm64-v8a.apk" >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
 
+      - name: Publish build failure details
+        if: failure() && steps.build_apk.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          python3 - <<'PYBUILD'
+          import json, os, pathlib, subprocess
+          log = pathlib.Path('dist') / ('zTube-' + os.environ['VERSION_NAME'] + '-build-log.txt')
+          text = log.read_text(errors='replace')[-24000:] if log.exists() else 'Build log was not created.'
+          for key in ['KEYSTORE_PASSWORD', 'KEY_ALIAS', 'GH_TOKEN']:
+              value = os.environ.get(key, '')
+              if value: text = text.replace(value, '[redacted]')
+          payload = {'name': 'Android build failure details', 'head_sha': os.environ['GITHUB_SHA'],
+                     'status': 'completed', 'conclusion': 'failure',
+                     'output': {'title': 'Sanitized Gradle failure tail', 'summary': '```text\n' + text + '\n```'}}
+          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'build-failure-check.json'
+          target.write_text(json.dumps(payload))
+          subprocess.run(['gh', 'api', '--method', 'POST', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/check-runs',
+                          '--input', str(target)], check=True)
+          PYBUILD
+
       - name: Verify release certificate and publish public APK identity
         id: release_identity
         shell: bash
