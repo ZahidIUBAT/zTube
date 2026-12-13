@@ -111,6 +111,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   build:
+    permissions:
+      contents: write
+      checks: write
     name: Build zTube ${{ needs.discover.outputs.version_name }} ARM64 APK
     needs: discover
     runs-on: ubuntu-24.04
@@ -466,6 +469,37 @@ jobs:
           path: dist/zTube-${{ needs.discover.outputs.version_name }}-build-log.txt
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish directly downloadable APK to GitHub Releases
+        # Publish only after signing, content audit and the complete regression step pass.
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v${VERSION_NAME}"
+          apk="zTube-${VERSION_NAME}-arm64-v8a.apk"
+          (cd dist && sha256sum "$apk" > "$apk.sha256")
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > "$RUNNER_TEMP/release-draft.txt"; then
+            if [[ "$(cat "$RUNNER_TEMP/release-draft.txt")" != "true" ]]; then
+              # Never silently replace an already published APK with different bytes.
+              mkdir -p "$RUNNER_TEMP/published"
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$apk.sha256" --dir "$RUNNER_TEMP/published"
+              cmp "dist/$apk.sha256" "$RUNNER_TEMP/published/$apk.sha256"
+              echo "Release $tag already contains this verified APK."
+              exit 0
+            fi
+          else
+            printf 'Signed ARM64 APK for zTube %s (build %s).\n\nDownload the .apk asset directly to install or update. The .sha256 asset provides its checksum.\n\nSigning verification, APK audit and mobile/shared regression tests passed.\n\nBuild: %s/%s/actions/runs/%s\n' \
+              "$VERSION_NAME" "$VERSION_CODE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/release-notes.md"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "zTube $VERSION_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" --draft
+          fi
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "dist/$apk" "dist/$apk.sha256" --clobber
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          echo "### Direct APK download" >> "$GITHUB_STEP_SUMMARY"
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$apk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove signing material
         if: always()
