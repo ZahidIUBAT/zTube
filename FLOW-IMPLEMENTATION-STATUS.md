@@ -102,6 +102,14 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.56.md). This supersedes the earlier lack of on-video imported text but does not install a native CC selector track, preserve source styling/regions, or retrieve online captions. Physical synchronization, PiP and native-caption interoperability still need phone testing.
 
+## Batch 11: per-video caption display overrides (1.17.57)
+
+- Per-video enabled/size/delay snapshots, global fallback and confirmed reset to inheritance.
+- Captured-ID settings scope and bounded 200-record non-evicting private preference store.
+- Twelve new preference tests for isolation, inheritance, reset, corruption fallback and bounds.
+
+[Release notes and phone checklist](RELEASE-1.17.57.md). Overrides are separate from sidecar cache records; no bulk settings browser/export or cross-ID remapping.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
