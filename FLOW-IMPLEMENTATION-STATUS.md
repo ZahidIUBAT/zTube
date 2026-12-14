@@ -15,14 +15,23 @@
 
 Independent implementation in the existing Java/XML/Media3 architecture; no Flow implementation files copied. Current licensing was not changed.
 
+## Batch 2: delivered in 1.17.48
+
+- Persistent downloaded collection membership, per-kind exclusions and latest check status.
+- Searchable member manager, manual incremental checks, explicit file-retention behavior.
+- Opt-in finite-playlist following via a persisted six-hour Android job plus due checks on Home.
+- Deletion/cancellation exclusions; no automatic deletion for upstream removals.
+- Partial-enumeration and continuation regression coverage.
+
+[Release and device-testing notes](RELEASE-1.17.48.md). Background checks are subject to Android/OEM restrictions; there is no exact timing guarantee. Existing collections need a fresh download/check to establish membership.
+
 ## Not yet implemented / next batches
 
-1. **Downloaded collection membership and following**: persist desired/excluded item membership, batch progress and incremental additions; define file retention semantics. Current saved requests are not a continuous playlist-sync feature.
-2. **Selected-channel auto-downloads**: opt-in channels, quality and Shorts policy, constrained scheduling, bounded storage and visible pending work.
-3. **Lyrics and offline metadata**: cached synchronized lyrics; covers/tags/chapters/subtitle sidecars and a user-triggered library recovery scan.
-4. **Transcripts and private timestamp notes**: parsers, seek/copy/export and local storage.
-5. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
-6. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
+1. **Selected-channel auto-downloads**: opt-in channels, quality and Shorts policy, constrained scheduling, bounded storage and visible pending work.
+2. **Lyrics and offline metadata**: cached synchronized lyrics; covers/tags/chapters/subtitle sidecars and a user-triggered library recovery scan.
+3. **Transcripts and private timestamp notes**: parsers, seek/copy/export and local storage.
+4. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
+5. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
 
 Recognition from audio files, history synchronization and fully unattended collection discovery are not included in batch 1. Preserve the working Shazam engine, account playback, PiP/native engines, navbar-only physical swipes, bottom Search, themes and icon throughout.
 
