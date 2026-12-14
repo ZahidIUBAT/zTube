@@ -1,5 +1,7 @@
 # Dedicated music view — source review and approval proposal
 
+**Superseded scope:** after trying 1.17.68 on a phone, the user requested a complete YouTube Music section/account integration and separate regular video experience. The earlier player-only approval is not approval of a complete music product. See [revised implementation plan](MUSIC-SECTION-IMPLEMENTATION-PLAN.md).
+
 Status: **approved by the user; first native implementation delivered in 1.17.68**. See [release notes and implementation limits](RELEASE-1.17.68.md). At the review/approval stage no playback implementation, APK or tracked source ZIP was changed. The retained HTML/images are illustrative design artifacts, not Android screenshots or a working player.
 
 ## Review method

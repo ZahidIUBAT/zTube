@@ -1,0 +1,87 @@
+# Dedicated YouTube Music section — revised product scope
+
+Status: **requested scope, discovery started; not implemented or released**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
+
+## Concrete findings from the current source
+
+- `MobileBrowseActivity` and `NavBarPrefs` already have a Music destination/optional bottom-bar entry. `BrowsePresenter` maps `MediaGroup.TYPE_MUSIC` to `ContentService.getMusicObserve()`.
+- At the pinned MediaServiceCore revision `52fecea0b697987739813cc747148671bed3f49e`, `YouTubeContentService.getMusicObserve()` checks sign-in, emits a liked-music row and then music browse rows.
+- `BrowseService2.getMusic()` calls `getBrowseRowsTV(...)`. Its liked-music path tries a TV continuation and then a WEB browse fallback. This is **not evidence of a complete WEB_REMIX/YouTube Music library implementation or Metrolist-equivalent synchronization**.
+- The exposed `SignInService` supports selected accounts and account-change listeners, with an activation-code sign-in flow. A selected YouTube account is not proof that the same credentials authorize the required YouTube Music catalog/library/mutation endpoints.
+- `Video.belongsToMusic()` / `TYPE_MUSIC` describe browse/group origin. They must not be treated as a reliable catalog-wide music classifier, nor should title keywords, uploader names, lyric text or a manual mode switch decide membership.
+- The 1.17.68 Music UI is an overlay inside `MobilePlaybackActivity`, with the same video Playlist/presenter and an embedded LyricsSheet. This is the wrong product boundary for the clarified request. Existing lyric/cache code may be reusable, but the overlay is not the target architecture.
+
+Source evidence (pinned, representative):
+
+- [YouTubeContentService.getMusicObserve](https://github.com/aleixrodriala/MediaServiceCore/blob/52fecea0b697987739813cc747148671bed3f49e/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/service/YouTubeContentService.java#L374-L382)
+- [BrowseService2 music and liked-music routes](https://github.com/aleixrodriala/MediaServiceCore/blob/52fecea0b697987739813cc747148671bed3f49e/youtubeapi/src/main/java/com/liskovsoft/youtubeapi/browse/v2/BrowseService2.kt#L231-L268)
+- [SignInService](https://github.com/aleixrodriala/MediaServiceCore/blob/52fecea0b697987739813cc747148671bed3f49e/mediaserviceinterfaces/src/main/java/com/liskovsoft/mediaserviceinterfaces/SignInService.java)
+
+This is source review, not a live authenticated YouTube Music test. No user's account credentials were read, requested or transmitted. No remote playlist mutation was performed.
+
+## Target product boundary
+
+### Regular video
+
+- Restore the regular watch page/player to its prior simple video-focused role; the new music product must not be a global mode available for arbitrary regular videos.
+- Do not remove separately requested video features such as captions, notes, existing queue tools, Like/download behavior or sleep timer without an explicit request.
+- Ordinary video browsing, search, history, playback state and navbar-only swipe behavior remain intact.
+
+### Music destination
+
+Reuse the existing Music navigation destination rather than adding duplicate navbars or silently remapping physical swipe direction. Inside it:
+
+1. **Home**: authenticated YouTube Music recommendations/shelves, continuation and refresh states.
+2. **Explore**: actual music catalog releases/charts/moods when supported, not ordinary YouTube trending renamed Music.
+3. **Music search**: song/artist/album/playlist/music-video entity types; no silently mixed regular-video search.
+4. **Library**: account-backed playlists, liked songs, albums and artists supported by the authenticated music service. Local downloads/saved queues are clearly separate from account library data.
+5. **Detail pages**: album, artist, playlist; correct entity IDs, ordered tracks, pagination and server ownership/edit permissions.
+6. **Dedicated music player and mini-player**: artwork-first layout based on the approved visual direction, concise metadata, native transport/queue/lyrics, not the full video-sheet header embedded as the primary music experience.
+7. **Lyrics**: spacious current-line presentation, explicit Follow, timed/plain/loading/no-match/error states and existing safe import/lookup controls behind an options affordance. No invented synchronization.
+
+The current scope is musical content from YouTube Music, including songs and music videos that the music service exposes—not arbitrary YouTube uploads, podcasts, or inferred music based on titles. Exact supported item types must come from provider response models. Unknown/unsupported types need an explicit refusal/state, not a fallback to generic YouTube search results.
+
+## Provider/authentication proof before feature claims
+
+First validate these independently, with bounded sanitized fixtures and live checks only through an explicitly authorized in-app account flow:
+
+| Capability | Current claim allowed | Required evidence |
+|---|---|---|
+| Existing account identity | App has selected YouTube accounts | Music endpoint identity/profile matches the intended selected account |
+| Music home/search/catalog | Generic music/liked routes exist | Genuine music-service endpoints, typed entities, continuation/error behavior |
+| Read music library/liked songs | Not certified | Correct account-backed lists, pagination and refresh after remote changes |
+| Like/unlike | Existing regular-video rating exists | Music library changes appear server-side; failures roll back local optimism |
+| Playlist add/remove/reorder/create/rename/delete | Not certified for Music | Explicit supported mutations, ownership checks and post-mutation readback |
+| Album/artist library actions | Not certified | Supported entity-specific operations and correct reflected server state |
+| Account switching | Existing callback exists | Cancel old requests, isolate caches and forbid cross-account response/mutation leakage |
+| Sign-out/session expiry | Existing app flow exists | Clear music private state and explicit reauthentication; no fake successful sync |
+
+Reuse the app's existing account only if it supports the music endpoints safely. Otherwise require a clearly explained supported in-app YouTube Music sign-in flow; never silently convert, scrape or forward credentials, ask for cookies/tokens/passwords in chat, or pretend TV-device auth and music web auth are interchangeable.
+
+“Sync” must mean reading server state and successfully applying supported user-requested writes, with refresh/readback. It does not automatically mean instant background two-way synchronization, shared downloaded files, identical recommendations, or cross-app queue/position mirroring. Unsupported operations remain explicitly unsupported until implemented/tested. Never label local-only playlists or saved queues as synchronized account playlists.
+
+## Playback isolation without competing audio systems
+
+- Introduce typed music entities, music navigation and a music queue/state owner; do not route all music content through the general video Playlist singleton by default.
+- Keep regular video and music UI/queue/navigation state separate. Explicitly define handoff behavior, notification actions and returning to each section.
+- Reuse low-level playback infrastructure where safe, but one active audio owner/media session at a time. A second competing foreground player is not a requirement for product separation.
+- Opening a regular video must not show the music UI; opening a provider-confirmed music item must route to the music player. Do not change a regular video's classification merely because the user enters a Music page.
+- Decide renderer/audio-track routing based on actual supported music playback behavior, not an opaque cover over a decoding video. No audio-only bandwidth/battery claim until measured/verified.
+- Preserve native PiP/background/notification correctness and the existing sign-in/player behavior. Handoff/engine recreation must have integration tests and phone checks, not only widget-construction tests.
+
+## Work sequence / release gates
+
+1. **Provider and account foundation**: map actual catalog/read/mutation/auth support; typed models, account scoping, sanitized parser fixtures, failure/cancellation tests. No fake Home/Library placeholders backed by generic video rows.
+2. **Music pages and account reads**: Home/Explore/Search/Library/detail screens, loading/error/continuation states. Review a coherent multi-page visual prototype with the user before calling the section visually approved; the earlier approval covered only the narrower player mockup.
+3. **Music playback isolation**: dedicated queue/player/mini-player UI, explicit single-session handoff and ordinary video restoration. Prove no inappropriate cross-routing.
+4. **Account mutations**: likes and supported playlist/library actions, ownership/confirmation rules, failure rollback and server readback. Do not claim complete account parity based on reads alone.
+5. **Integrated lyrics and polish**: usable music-first lyric layout and provider-safe matching, not a settings-heavy embedded video sheet. Artwork/metadata fallbacks, touch targets, theme/inset/large-font/landscape audit.
+6. **End-to-end release audit**: signed build, full old/new regressions, account-switch and unavailable-content paths, device playback/PiP/notification checks, explicit remaining limits. Partial engineering checkpoints must be labeled partial; no “complete Music section” release until acceptance criteria are actually met.
+
+## Scope not silently included
+
+No promise of full Metrolist source parity, proprietary Premium entitlement bypass, guaranteed access to unavailable media, a new backend account service, copying GPL implementation into the existing license, syncing local lyrics/notes/queues to Google, or a music title-keyword classifier. Upstream services can change; authentication/provider limitations must be reported rather than hidden.
+
+## Current outcome
+
+Discovery confirms that a Music entry and liked-music routes already exist, but **does not confirm complete YouTube Music account sync**. The next engineering gate is a genuine music provider/auth boundary and typed routing, not another incremental button on the 1.17.68 overlay. No new application version or release was made for this scope correction.

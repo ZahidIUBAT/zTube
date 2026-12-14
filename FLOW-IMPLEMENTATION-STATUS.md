@@ -1,5 +1,9 @@
 # Flow-inspired roadmap — implementation status
 
+## Music scope correction after 1.17.68 phone feedback
+
+The user wants a complete, account-integrated YouTube Music section, not a manual overlay for regular videos. Batch 22 delivered only the earlier narrow presentation scope and does **not** complete this revised requirement. Regular video must remain separate/simple. Existing Music/liked routes do not certify full YouTube Music authentication/library synchronization. See [revised scope, source findings and implementation gates](MUSIC-SECTION-IMPLEMENTATION-PLAN.md). No new APK was released for this discovery checkpoint.
+
 ## Batch 1: delivered in 1.17.47
 
 - Native persisted Android download-recovery job, serialized with foreground transfers.
