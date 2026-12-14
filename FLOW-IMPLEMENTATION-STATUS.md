@@ -162,10 +162,19 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.63.md). User declined further EQ work; device audio-effects integration was not expanded in this batch. No fade-out or guessed live ending.
 
+## Batch 18: all-notes library backup and restore (1.17.64)
+
+- Explicit Android document picker all-notes JSON export/import alongside per-video file tools; 8 MiB / 200 videos / 100 notes per video bounds.
+- Exact-ID merge preview, duplicate-content skip, conflicting-key preservation, post-preview re-read and whole-plan preflight before imported saves.
+- Per-video atomic saves, explicit partial-write failure counts, safe idempotent retry; no global transaction/rollback claim. Corrupt/oversized local export fails rather than skipping notes.
+- Twenty-four new library model tests including injected first/mid-write failure. No physical phone/provider durability or visual audit; no cloud sync or storage scan.
+
+[Release notes and phone checklist](RELEASE-1.17.64.md). Plain-text private notes/IDs; file-provider cloud behavior belongs to the chosen provider. Oversized libraries need per-video backups.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
-2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes sync, cross-video migration and all-library backup are separate follow-ups. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7; per-video JSON backup/restore and note search in batch 8.
+2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes sync and cross-video migration remain separate; all-library backup shipped in batch 18. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7; per-video JSON backup/restore and note search in batch 8.
 3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions. One-shot fixed-duration sleep countdown shipped in batch 9; end-of-current-item shipped in batch 17; fade remains separate.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
 
