@@ -45,9 +45,18 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release and phone checklist](RELEASE-1.17.50.md). This is the lyrics + portable-file foundation, not embedded-tag rewriting or a media-recovery scanner.
 
+## Batch 5: delivered in 1.17.51
+
+- User-selected saved-media recovery: bounded inspection, selectable preview, durable read-only document links and explicit unlink-without-delete behavior.
+- Local IDs without guessed YouTube associations; automatic remote metadata/history and rating writes guarded for recovered local documents.
+- Persisted bounded chapter metadata, local-download chapter restoration and cached chapter JSON export fallback.
+- Component regression coverage for recovery references, URI/media aliases, ownership/state validation and chapter cache behavior.
+
+[Release and device checklist](RELEASE-1.17.51.md). Real document-provider grants, codec playback and original-file retention must still be checked on a phone. Recovery is a user-selected tool, not an automatic whole-storage scan.
+
 ## Not yet implemented / next batches
 
-1. **Offline metadata follow-up**: embedded tags, automatic chapter-metadata persistence, subtitle sidecars and a user-triggered unregistered-media recovery scan. Lyrics and manual JSON/LRC/cached-cover exports shipped in batch 4.
+1. **Offline metadata follow-up**: embedded tags, subtitle sidecars and optional association recovery from exported metadata. Chapter persistence and user-selected recovery shipped in batch 5; automatic whole-storage scanning was not added.
 2. **Transcripts and private timestamp notes**: parsers, seek/copy/export and local storage.
 3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
