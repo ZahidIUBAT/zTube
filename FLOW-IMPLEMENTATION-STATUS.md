@@ -35,9 +35,19 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release, limits and device checklist](RELEASE-1.17.49.md). Channel enumeration and OEM background behavior still need phone testing. This is bounded recent-upload following, not an archival mirror.
 
+## Batch 4: delivered in 1.17.50
+
+- In-player timed/plain lyrics, guarded tap-to-seek and saved timing adjustment.
+- UTF-8 LRC/text import and a bounded atomic offline cache, with per-video/all-cache deletion.
+- Explicit LRCLIB search, editable track/artist fields, recording selection and privacy disclosure; request/response behavior tested, live provider access still needs phone testing.
+- System-picker export of metadata JSON, adjusted lyrics and already cached cover images; media files are not rewritten.
+- Parser/cache/lookup/export regression coverage and bounded intent/import payloads.
+
+[Release and phone checklist](RELEASE-1.17.50.md). This is the lyrics + portable-file foundation, not embedded-tag rewriting or a media-recovery scanner.
+
 ## Not yet implemented / next batches
 
-1. **Lyrics and offline metadata**: cached synchronized lyrics; covers/tags/chapters/subtitle sidecars and a user-triggered library recovery scan.
+1. **Offline metadata follow-up**: embedded tags, automatic chapter-metadata persistence, subtitle sidecars and a user-triggered unregistered-media recovery scan. Lyrics and manual JSON/LRC/cached-cover exports shipped in batch 4.
 2. **Transcripts and private timestamp notes**: parsers, seek/copy/export and local storage.
 3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
