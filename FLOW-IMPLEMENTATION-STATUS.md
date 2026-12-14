@@ -136,6 +136,15 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.60.md).
 
+## Batch 15: newer-feature UI consistency audit/polish (1.17.61)
+
+- Shared responsive player-tool controls, themed shaped fields/actions, empty/loading states and scrollable headers preserving list area.
+- Material dialog consistency across newer lyrics/notes/caption/queue/download/recovery/history/settings flows; timer action styling and recovery dp spacing.
+- Background saved lyrics/transcript reads/parsing; notes stale-error/dismissal fixes and disabled empty-selection queue actions.
+- Nine new structural UI component tests; existing behavior suites retained. No navbar/recognition-engine/storage-format changes.
+
+[Detailed findings and limits](AUDIT-1.17.61.md) · [Release/phone checklist](RELEASE-1.17.61.md). No claim of physical screenshot/font-scale/provider validation or all main-thread write paths being eliminated.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
