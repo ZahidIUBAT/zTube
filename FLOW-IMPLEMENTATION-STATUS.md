@@ -180,6 +180,15 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.65.md). Repeat/shuffle/autoplay policies unchanged; actual playback/provider/OEM/visual behavior remains a phone check. Further EQ work skipped.
 
+## Batch 20: saved-queue document backup and merge restore (1.17.66)
+
+- Saved queues → Queue backup files: export all named queues / import UTF-8 JSON via Android document picker, private plain-text disclosure and preview counts.
+- Non-destructive ordered-ID-sequence deduplication, key-collision rekeying, current-data re-read/capacity checks and one AtomicFile saved-library write. No Play/Append or active Playlist mutation on import; explicit Refresh afterward.
+- Shared 4 MiB / 20 queues / 300 unique IDs limits; corrupt existing data/over-capacity merge fail rather than reset/truncate. No automatic cloud sync, media transfer, position persistence or availability preflight.
+- Twenty-two new transfer model tests, including bounded-nesting/trailing-document checks. Physical provider/Activity lifecycle/storage failure/visual checks remain outstanding.
+
+[Release notes and phone checklist](RELEASE-1.17.66.md). Keep JSON private; failed provider export may leave an incomplete destination. Existing background/PiP policies still apply; further EQ work skipped.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
