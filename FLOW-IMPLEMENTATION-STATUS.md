@@ -198,11 +198,20 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.67.md). Existing unavailable-item disclosure, repeat/autoplay and player architecture retained; further EQ work skipped.
 
+## Batch 22: approved dedicated music presentation (1.17.68)
+
+- Gear → Music, manual Video view/Back return. Artwork/Lyrics tabs with real metadata, contained thumbnail fallback, timeline, existing Like/Previous/Play/Pause/Replay/Next/Repeat, Queue and active Sleep timer actions.
+- Embedded reuse of existing LyricsSheet lookup/cache/timing/import/follow controller, not a new provider. Portrait height-capped content/scrollable controls and split landscape; saved Music/Lyrics view state and PiP overlay hide/restore.
+- Opaque presentation sibling only: no second player/session/queue, engine restart or audio-only/network savings promised. No new swipe gestures/global navbar redesign; actual native surface/lifecycle/inset/font behavior remains a phone check.
+- Fourteen new structural/component tests including minimum Android 24 construction, action routing, unready/live/unknown seeks, layout measurement, content reuse and late artwork metadata identity.
+
+[Release notes and phone checklist](RELEASE-1.17.68.md). First native implementation of the approved prototype, not a pixel-identical or device-certified rendering. Further EQ work skipped.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
 2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes sync and cross-video migration remain separate; all-library backup shipped in batch 18. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7; per-video JSON backup/restore and note search in batch 8.
-3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions. One-shot fixed-duration sleep countdown shipped in batch 9; end-of-current-item shipped in batch 17; fade remains separate.
+3. **Music UI follow-up / timer refinements**: first dedicated music presentation shipped in batch 22; native phone visual/lifecycle/lyrics listening feedback and further polish remain. Keep one playback service and avoid competing media sessions. One-shot fixed-duration sleep countdown shipped in batch 9; end-of-current-item shipped in batch 17; fade remains separate.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
 
 Recognition from audio files, history synchronization and fully unattended collection discovery are not included in batch 1. Preserve the working Shazam engine, account playback, PiP/native engines, navbar-only physical swipes, bottom Search, themes and icon throughout.
