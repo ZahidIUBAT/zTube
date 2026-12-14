@@ -54,10 +54,20 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release and device checklist](RELEASE-1.17.51.md). Real document-provider grants, codec playback and original-file retention must still be checked on a phone. Recovery is a user-selected tool, not an automatic whole-storage scan.
 
+## Batch 6: delivered in 1.17.52
+
+- Offline UTF-8 SRT/WebVTT import with bounded cue/timestamp/text parsing and atomic per-video cache.
+- Searchable in-player transcript, active-cue highlighting, guarded seek, explicit clipboard copy and follow/browse controls.
+- Normalized VTT/SRT and timestamped text exports; cached subtitle data included in metadata JSON exports.
+- Per-video/all-cache removal preserves media, lyrics, chapters and original documents.
+- Parser/cache regression coverage, including overlaps/gaps, markup normalization, round trips, invalid replacements and cache budgets.
+
+[Release and device checklist](RELEASE-1.17.52.md). Imported sidecars are not installed in native on-video CC tracks, and no automatic caption-provider retrieval was added.
+
 ## Not yet implemented / next batches
 
-1. **Offline metadata follow-up**: embedded tags, subtitle sidecars and optional association recovery from exported metadata. Chapter persistence and user-selected recovery shipped in batch 5; automatic whole-storage scanning was not added.
-2. **Transcripts and private timestamp notes**: parsers, seek/copy/export and local storage.
+1. **Offline metadata follow-up**: embedded tags, native on-video rendering of imported subtitle tracks and optional association recovery from exported metadata. Manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
+2. **Private timestamp notes and optional caption retrieval**: local notes, seek/copy/export; explicit provider-backed caption retrieval if pursued. Manual imported transcript parsing/search/seek/copy/export shipped in batch 6.
 3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
 
