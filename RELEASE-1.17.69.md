@@ -1,6 +1,8 @@
 # zTube 1.17.69 — native YouTube Music engineering preview
 
-**Status: implementation/build validation in progress; not the complete requested Music product.**
+**Status: signed native preview released; automated checks passed. Not the complete requested Music product.**
+
+[Download ARM64 APK](https://github.com/ZahidIUBAT/zTube/releases/download/v1.17.69/zTube-1.17.69-arm64-v8a.apk). Open the existing **Music** destination (You → Music, or the optional Music navbar entry), not the regular video player gear. Published as a prerelease; stable latest remains 1.17.68.
 
 This preview is a substantial native integration after the isolated foundation checkpoint. It must not be described as full Metrolist parity or verified YouTube Music account sync. The user authorized implementation without further confirmation; no additional approval is required to continue.
 
@@ -35,7 +37,23 @@ This preview is a substantial native integration after the isolated foundation c
 
 ## Validation
 
-Pending the full signed Android compilation, runtime/APK/signing audits, regression suite and standalone core contracts. A preview marker prevents this build from replacing the stable latest GitHub Release. APK availability must not be announced until all release gates pass.
+- [Full signed Android build 49369194496, attempt 2](https://github.com/ZahidIUBAT/zTube/actions/runs/49369194496): **passed**, including signing certificate/pin verification, APK-content audit, runtime-surface audit and full mobile/shared regressions.
+- **1,668 tests total: 1,667 passed, one skipped, zero failures/errors**. Includes 12 new Android/Robolectric catalog/transport/JSON/style tests. The obsolete overlay's 14 widget tests were intentionally removed with that widget; the net test count is two lower than 1.17.68, not a relaxed test gate.
+- [Canonical core contracts 49369194456](https://github.com/ZahidIUBAT/zTube/actions/runs/49369194456): **passed**, including Java 11-target compilation with warnings-as-errors and byte equality between the canonical core and the Android archive.
+- [Live Shazam fixture 49369194450](https://github.com/ZahidIUBAT/zTube/actions/runs/49369194450): **passed**; 1,349/1,349 independent fingerprint agreement and matching track 482734446. This is not a microphone/device test.
+- Local checks: 234 Java / 272 XML runtime-surface audit; nine release-tooling tests; XML/string-reference validation; syntax parsing of all new/modified Java; archive CRC/version/workflow/core-copy consistency.
+- Android attempt 1 failed on Maven HTTP 429 before compilation. The unchanged-source retry passed. Earlier source builds were cancelled when audit corrections superseded them; none published an obsolete preview.
+
+The 12 new tests cover bounded/escaped/malformed JSON, pre-DOM nesting refusal, fixed music origin and explicit synthetic OAuth headers, 401 session failures, unsupported responses without fallback, bootstrap version discovery/failure, signed-out private-page gating, non-playable shelf headings, compact action styling and thumbnail host restrictions. They do **not** certify the new service's audible/background behavior, UI appearance, live account compatibility, lyrics alignment or video/music handoff.
+
+## Build identity
+
+- Final application source commit: `bbd7d3056579ebdd41a37f1b2b56ff70ca599048`.
+- Version: `1.17.69` / code `11769`.
+- APK: 48,647,813 bytes; SHA-256 `31f9ec69dbede2e21a3b1fae077c27a6efe3ac5d13f17c6ce27ad4ded4c80086`.
+- Signer SHA-256: `accb443d86203ed252fee854b70788b5425966267857d44ccc93b576a54ac442`; configured key and baseline pin both match.
+- Source archive: 5,919,126 bytes / 1,504 entries; SHA-256 `1fd0f4f130cc9c388a820a1658eff908aa6c81b7efcc8788573a0634eb3da7ef`.
+- GitHub release verified public and **prerelease=true**; stable `releases/latest` verified as `v1.17.68` after publication.
 
 ## Device acceptance checks
 

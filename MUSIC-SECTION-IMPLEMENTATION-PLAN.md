@@ -1,6 +1,6 @@
 # Dedicated YouTube Music section — revised product scope
 
-Status: **native implementation preview in validation (1.17.69); complete section/account-sync parity still unfinished**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
+Status: **signed native implementation preview released (1.17.69); complete section/account-sync parity still unfinished**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
 
 ## Concrete findings from the current source
 
@@ -108,3 +108,5 @@ The foundation is now compiled into the Android source archive (canonical-copy C
 Read [1.17.69 implementation notes](RELEASE-1.17.69.md) before making any user-facing claims. Existing-account OAuth compatibility, live library correctness, stream playback, notification/handoff and native visuals have **not** been certified on a phone. Full library mutations/sync parity remain absent. A `MUSIC_PREVIEW` marker publishes only a prerelease without replacing stable latest. Validation outcome is recorded in the release notes when CI finishes.
 
 Additional independent response-shape review: InnerTune at `bfba5ecb16795cfc93ecce73d94ca583bcec917c`, `innertube/.../models/{MusicResponsiveListItemRenderer,MusicTwoRowItemRenderer,NavigationEndpoint}.kt`. Used only to verify public response field paths; no GPL implementation/assets copied. The implementation remains independent Java in zTube's existing license.
+
+Validation outcome: signed Android build [49369194496](https://github.com/ZahidIUBAT/zTube/actions/runs/49369194496) passed on unchanged attempt 2 after a Maven 429. 1,668 tests total / 1,667 passed / 1 skipped / zero failures/errors. Core contracts 49369194456 and Shazam fixture 49369194450 passed. Preview published without changing stable latest. See release notes for exact identities and unverified device/account boundaries. This is substantial integration, not completion of the full requested product.
