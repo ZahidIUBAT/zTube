@@ -110,6 +110,14 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.57.md). Overrides are separate from sidecar cache records; no bulk settings browser/export or cross-ID remapping.
 
+## Batch 12: guarded local queue management (1.17.58)
+
+- Manage local queue sheet: move to next, move up/down, remove, shuffle/clear upcoming and one-level conditional Undo.
+- Shared queue snapshot/current-identity guard preserves current/history and rejects stale whole edits; explicit Refresh discards Undo.
+- Eighteen new queue-component tests cover ordering, membership, current/history protection, stale edit/undo refusal and empty/boundary behavior.
+
+[Release notes and phone checklist](RELEASE-1.17.58.md). Local queue only: no YouTube playlist mutation, remote-list materialization, autoplay disabling, saved queues, drag/multi-select or import/export. Existing playback modes remain authoritative.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
