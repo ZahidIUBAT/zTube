@@ -476,6 +476,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
         run: |
           set -euo pipefail
           tag="v${VERSION_NAME}"
@@ -497,7 +498,11 @@ jobs:
               --title "zTube $VERSION_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" --draft
           fi
           gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "dist/$apk" "dist/$apk.sha256" --clobber
-          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          if [[ -f "$SOURCE_ROOT/MUSIC_PREVIEW" ]]; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
           echo "### Direct APK download" >> "$GITHUB_STEP_SUMMARY"
           echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$apk" >> "$GITHUB_STEP_SUMMARY"
 

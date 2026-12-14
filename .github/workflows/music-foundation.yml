@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'music-foundation/**'
+      - 'zTube*.zip'
       - '.github/workflows/music-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -18,3 +19,5 @@ jobs:
           java-version: '21'
       - name: Compile and exercise music-only data and state boundaries
         run: ./music-foundation/test.sh
+      - name: Verify Android compiles the same canonical music core
+        run: python3 music-foundation/verify-android-copy.py

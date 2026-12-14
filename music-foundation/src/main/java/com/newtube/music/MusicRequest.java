@@ -41,6 +41,13 @@ public final class MusicRequest {
         return new MusicRequest("/youtubei/v1/search", Collections.<String,Object>singletonMap("query", query.trim()),
                 false, version, language, region);
     }
+    /** Provider-issued browse ID only; no arbitrary URL navigation or generic YouTube fallback. */
+    public static MusicRequest detail(MusicItem item, String version, String language, String region) {
+        Objects.requireNonNull(item);
+        if (item.playable()) throw new IllegalArgumentException("Track is not a browse page");
+        return new MusicRequest("/youtubei/v1/browse", Collections.<String,Object>singletonMap("browseId", item.id),
+                false, version, language, region);
+    }
     public static MusicRequest continuation(Route route, String token, String version, String language, String region,
                                             boolean requiresAccount) {
         MusicItem.text(token, 16384, false);

@@ -142,6 +142,24 @@ public final class MusicFoundationTest {
         wrongThread.start();
         try { wrongThread.join(); } catch (InterruptedException e) { throw new AssertionError(e); }
         check(cancelled.get() == 2);
+        check(MusicItem.safeArtwork("https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg") != null);
+        check(MusicItem.safeArtwork("https://i.ytimg.com.evil.invalid/art") == null);
+        check(MusicItem.safeArtwork("https://user@i.ytimg.com/art") == null);
+        check(MusicItem.safeArtwork("https://i.ytimg.com:443/art") == null);
+        check(!parser.parse(null).isPresent());
+        MusicItem album = new MusicItem(MusicItem.Kind.ALBUM,"MPRE-test","Album","");
+        check(MusicRequest.detail(album,"1.1","en","BD").body.get("browseId").equals("MPRE-test"));
+        rejects(() -> MusicRequest.detail(track("Track"),"1.1","en","BD"));
+        Map<String,Object> grid = obj("contents",obj("gridRenderer",obj("items",Arrays.asList(row(watch("MUSIC_VIDEO_TYPE_OMV"))))));
+        check(pageParser.parse(grid).shelves.get(0).items.size() == 1);
+        AtomicInteger pageCalls = new AtomicInteger();
+        MusicSession guestSession = new MusicSession();
+        new MusicPageRepository(guestSession,(request,ticket,result)->{pageCalls.incrementAndGet();return ()->{};})
+                .read(MusicRequest.page(MusicRequest.Page.LIBRARY,"1.1","en","BD"),new MusicPageRepository.Result(){
+                    public void success(MusicPage result){throw new AssertionError();}
+                    public void failure(MusicRepository.Failure failure){check(failure==MusicRepository.Failure.SIGN_IN_REQUIRED);}
+                });
+        check(pageCalls.get()==0);
         System.out.println("Music foundation: " + checks + " contract checks passed");
     }
 }

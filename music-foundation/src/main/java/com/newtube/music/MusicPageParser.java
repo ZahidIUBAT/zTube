@@ -26,7 +26,7 @@ public final class MusicPageParser {
         }
         Map<String,Object> object = map(value);
         for (String key : Arrays.asList("musicShelfRenderer", "musicCarouselShelfRenderer", "musicPlaylistShelfRenderer",
-                "musicShelfContinuation", "musicPlaylistShelfContinuation")) {
+                "musicShelfContinuation", "musicPlaylistShelfContinuation", "gridRenderer", "gridContinuation")) {
             if (object.get(key) instanceof Map) { shelf(map(object.get(key)), state); return; }
         }
         if (object.containsKey("sectionListRenderer") || object.containsKey("sectionListContinuation")) state.recognized = true;
@@ -35,7 +35,7 @@ public final class MusicPageParser {
         // Deliberate allowlist: no recursive walk through unrelated renderer fields.
         for (String key : Arrays.asList("contents", "tabs", "tabRenderer", "content", "sectionListRenderer",
                 "singleColumnBrowseResultsRenderer", "twoColumnBrowseResultsRenderer", "secondaryContents",
-                "tabbedSearchResultsRenderer", "continuationContents", "sectionListContinuation")) {
+                "tabbedSearchResultsRenderer", "continuationContents", "sectionListContinuation", "itemSectionRenderer")) {
             Object child = object.get(key);
             if (child instanceof Map || child instanceof List) walk(child, state, depth + 1);
         }
@@ -44,17 +44,25 @@ public final class MusicPageParser {
         state.recognized = true;
         if (state.shelves.size() >= MAX_SHELVES) throw new IllegalArgumentException("Too many shelves");
         String title = text(map(shelf.get("title")));
+        String token = continuation(shelf);
         if (title.isEmpty()) {
             Map<String,Object> header = map(map(shelf.get("header")).get("musicCarouselShelfBasicHeaderRenderer"));
             title = text(map(header.get("title")));
         }
         List<MusicItem> items = new ArrayList<>();
-        Object rows = shelf.get("contents");
+        Object rows = shelf.containsKey("items") ? shelf.get("items") : shelf.get("contents");
         if (rows instanceof List) for (Object row : (List<?>)rows) {
             if (++state.rows > MAX_ROWS) throw new IllegalArgumentException("Too many music rows");
             itemParser.parse(map(row)).ifPresent(items::add);
+            String itemToken = itemContinuation(map(row));
+            if (itemToken != null) token = itemToken;
         }
-        state.shelves.add(new MusicPage.Shelf(title, items, continuation(shelf)));
+        state.shelves.add(new MusicPage.Shelf(title, items, token));
+    }
+    private static String itemContinuation(Map<String,Object> object) {
+        Map<String,Object> renderer = map(object.get("continuationItemRenderer"));
+        Object value = map(map(renderer.get("continuationEndpoint")).get("continuationCommand")).get("token");
+        return value instanceof String ? MusicItem.text((String)value, 16384, false) : null;
     }
     private static String continuation(Map<String,Object> object) {
         Object values = object.get("continuations");

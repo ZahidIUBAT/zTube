@@ -8,6 +8,7 @@ import java.util.*;
  */
 public final class MusicRendererParser {
     public Optional<MusicItem> parse(Map<String, Object> envelope) {
+        if (envelope == null) return Optional.empty();
         Map<String,Object> row = object(envelope, "musicResponsiveListItemRenderer");
         boolean responsive = !row.isEmpty();
         if (!responsive) row = object(envelope, "musicTwoRowItemRenderer");
@@ -51,8 +52,20 @@ public final class MusicRendererParser {
             }
             id = string(browse.get("browseId"));
         } else return Optional.empty();
-        try { return Optional.of(new MusicItem(kind, id, name, subtitle)); }
+        try { return Optional.of(new MusicItem(kind, id, name, subtitle, artwork(row))); }
         catch (IllegalArgumentException invalid) { return Optional.empty(); }
+    }
+    private static String artwork(Map<String,Object> row) {
+        Map<String,Object> thumb = object(row, "thumbnail");
+        if (thumb.isEmpty()) thumb = object(row, "thumbnailRenderer");
+        List<?> thumbnails = list(object(thumb, "musicThumbnailRenderer").get("thumbnail") instanceof Map
+                ? object(object(thumb, "musicThumbnailRenderer"), "thumbnail").get("thumbnails") : null);
+        String best = null;
+        for (int i = 0; i < Math.min(20, thumbnails.size()); i++) {
+            String safe = MusicItem.safeArtwork(string(map(thumbnails.get(i)).get("url")));
+            if (safe != null) best = safe;
+        }
+        return best;
     }
     private static Map<String,Object> column(List<?> columns, int i) {
         return i < columns.size() ? object(object(map(columns.get(i)),

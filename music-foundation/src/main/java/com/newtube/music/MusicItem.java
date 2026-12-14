@@ -6,14 +6,29 @@ import java.util.Objects;
 public final class MusicItem {
     public enum Kind { SONG, MUSIC_VIDEO, ALBUM, ARTIST, PLAYLIST }
     public final Kind kind;
-    public final String id, title, subtitle;
+    public final String id, title, subtitle, artwork;
     public MusicItem(Kind kind, String id, String title, String subtitle) {
+        this(kind, id, title, subtitle, null);
+    }
+    public MusicItem(Kind kind, String id, String title, String subtitle, String artwork) {
         this.kind = Objects.requireNonNull(kind);
         this.id = text(id, 256, false);
         this.title = text(title, 1024, false);
         this.subtitle = text(subtitle == null ? "" : subtitle, 2048, true);
+        this.artwork = safeArtwork(artwork);
         if (playable() && !id.matches("[A-Za-z0-9_-]{11}"))
             throw new IllegalArgumentException("Invalid music video ID");
+    }
+    public static String safeArtwork(String value) {
+        if (value == null || value.length() > 4096) return null;
+        try {
+            java.net.URI uri = new java.net.URI(value);
+            String host = uri.getHost();
+            if (!"https".equals(uri.getScheme()) || uri.getRawUserInfo() != null || uri.getPort() != -1 || host == null) return null;
+            if (!(host.equals("ytimg.com") || host.endsWith(".ytimg.com") || host.equals("googleusercontent.com")
+                    || host.endsWith(".googleusercontent.com") || host.equals("ggpht.com") || host.endsWith(".ggpht.com"))) return null;
+            return value;
+        } catch (java.net.URISyntaxException invalid) { return null; }
     }
     public boolean playable() { return kind == Kind.SONG || kind == Kind.MUSIC_VIDEO; }
     static String text(String value, int max, boolean emptyAllowed) {
