@@ -153,11 +153,20 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.62.md). This is device-panel integration, not a built-in equalizer/preset editor or guaranteed provider support.
 
+## Batch 17: end-of-current-item sleep timer (1.17.63)
+
+- Mutually exclusive end-of-item / existing countdown modes with explicit active status and shared cancel.
+- One-shot pause before repeat/queue/autoplay end dispatch, direct/synthetic loader-end and deferred playback-mode guards; manual replay allowed afterward.
+- Different video IDs cancel end mode, same-ID reloads preserve it; engine teardown clears either mode. Live streams must actually end; end-as-error stops conservatively.
+- Fourteen new timer state tests. Physical repeat/autoplay/PiP/notification end-to-end checks remain required.
+
+[Release notes and phone checklist](RELEASE-1.17.63.md). User declined further EQ work; device audio-effects integration was not expanded in this batch. No fade-out or guessed live ending.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
 2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes sync, cross-video migration and all-library backup are separate follow-ups. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7; per-video JSON backup/restore and note search in batch 8.
-3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions. One-shot fixed-duration sleep countdown shipped in batch 9; end-of-video/fade behavior remains separate.
+3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions. One-shot fixed-duration sleep countdown shipped in batch 9; end-of-current-item shipped in batch 17; fade remains separate.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
 
 Recognition from audio files, history synchronization and fully unattended collection discovery are not included in batch 1. Preserve the working Shazam engine, account playback, PiP/native engines, navbar-only physical swipes, bottom Search, themes and icon throughout.
