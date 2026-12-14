@@ -74,10 +74,20 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.53.md). No note sync/import or embedded-tag rewriting was added.
 
+## Batch 8: timestamp-note backup/restore and search (1.17.54)
+
+- Versioned single-video JSON backups and picker-mediated restore with explicit count/ID preview and merge confirmation.
+- Non-destructive merge, content deduplication, conflicting-key preservation and exact video-ID checks; bounds reject an entire over-limit merge.
+- Local literal note search and correct filtered-row seek/edit/delete indexing.
+- Background note storage and export-choice scans; key-level edits/deletes preserve other keys saved since a sheet was loaded.
+- Eighteen new backup/merge/search component tests, retaining all earlier notes tests.
+
+[Release notes and phone checklist](RELEASE-1.17.54.md). No automatic sync, cross-video remapping, encrypted/all-library backup or text-file restore.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native on-video rendering of imported subtitle tracks and optional association recovery from exported metadata. Manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
-2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes search/import/sync are separate follow-ups. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7.
+2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes sync, cross-video migration and all-library backup are separate follow-ups. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7; per-video JSON backup/restore and note search in batch 8.
 3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
 
