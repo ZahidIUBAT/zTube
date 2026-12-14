@@ -1,0 +1,31 @@
+# Flow-inspired roadmap — implementation status
+
+## Batch 1: delivered in 1.17.47
+
+- Native persisted Android download-recovery job, serialized with foreground transfers.
+- Interrupted transfers returned to queue; bounded transient-transfer retry state persisted.
+- Unmetered-only download policy and explicit waiting states.
+- Downloads settings: retry failed files; resume/forget saved collection requests.
+- Saved collection download intent and restart-on-Home discovery, with existing-file deduplication.
+- Finite playlist versus generated Mix classification fix.
+- Searchable, capped, deduplicated local recognition history, with delete and clear controls.
+- Job stop-callback lifecycle regression coverage.
+
+[Release and device-testing notes](RELEASE-1.17.47.md).
+
+Independent implementation in the existing Java/XML/Media3 architecture; no Flow implementation files copied. Current licensing was not changed.
+
+## Not yet implemented / next batches
+
+1. **Downloaded collection membership and following**: persist desired/excluded item membership, batch progress and incremental additions; define file retention semantics. Current saved requests are not a continuous playlist-sync feature.
+2. **Selected-channel auto-downloads**: opt-in channels, quality and Shorts policy, constrained scheduling, bounded storage and visible pending work.
+3. **Lyrics and offline metadata**: cached synchronized lyrics; covers/tags/chapters/subtitle sidecars and a user-triggered library recovery scan.
+4. **Transcripts and private timestamp notes**: parsers, seek/copy/export and local storage.
+5. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
+6. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
+
+Recognition from audio files, history synchronization and fully unattended collection discovery are not included in batch 1. Preserve the working Shazam engine, account playback, PiP/native engines, navbar-only physical swipes, bottom Search, themes and icon throughout.
+
+## Validation rule
+
+Each release needs signed build verification, existing + feature regression tests, runtime/content audits and truthful device limitations. Source review or a successful compilation is not treated as proof of OEM/account behavior. Test and fix each batch before stacking the next major subsystem.
