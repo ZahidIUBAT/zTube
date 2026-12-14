@@ -64,10 +64,20 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release and device checklist](RELEASE-1.17.52.md). Imported sidecars are not installed in native on-video CC tracks, and no automatic caption-provider retrieval was added.
 
+## Batch 7: private timestamp notes (1.17.53)
+
+- User-authored per-video timestamp notes, tap-to-seek and long-press edit/delete with stable keys and timestamp preservation.
+- Readable timestamped text export through Android's document picker.
+- Separate atomic private storage; no automatic eviction. Limits reject excess records rather than discarding existing notes.
+- Queue/video identity guards; corrupt/unreadable records are not treated as empty by the editor.
+- Thirteen new storage/export component tests; physical UI/player checks remain necessary.
+
+[Release notes and phone checklist](RELEASE-1.17.53.md). No note sync/import or embedded-tag rewriting was added.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native on-video rendering of imported subtitle tracks and optional association recovery from exported metadata. Manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
-2. **Private timestamp notes and optional caption retrieval**: local notes, seek/copy/export; explicit provider-backed caption retrieval if pursued. Manual imported transcript parsing/search/seek/copy/export shipped in batch 6.
+2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes search/import/sync are separate follow-ups. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7.
 3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
 
