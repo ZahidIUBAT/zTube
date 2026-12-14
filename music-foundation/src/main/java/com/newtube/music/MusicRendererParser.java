@@ -32,11 +32,20 @@ public final class MusicRendererParser {
         }
         Map<String,Object> watch = object(endpoint, "watchEndpoint");
         Map<String,Object> browse = object(endpoint, "browseEndpoint");
+        if (browse.isEmpty() && musicType(watch).isEmpty()) {
+            Map<String,Object> overlay = object(row, responsive ? "overlay" : "thumbnailOverlay");
+            Map<String,Object> button = object(object(object(overlay,"musicItemThumbnailOverlayRenderer"),"content"),"musicPlayButtonRenderer");
+            Map<String,Object> overlayWatch = object(object(button,"playNavigationEndpoint"),"watchEndpoint");
+            String primaryId = string(watch.get("videoId"));
+            if (primaryId.isEmpty()) primaryId = string(object(row,"playlistItemData").get("videoId"));
+            String overlayId = string(overlayWatch.get("videoId"));
+            if (!primaryId.isEmpty() && !overlayId.isEmpty() && !primaryId.equals(overlayId)) return Optional.empty();
+            if (!overlayWatch.isEmpty()) watch = overlayWatch;
+        }
         MusicItem.Kind kind;
         String id;
         if (!watch.isEmpty()) {
-            String type = string(object(object(watch, "watchEndpointMusicSupportedConfigs"),
-                    "watchEndpointMusicConfig").get("musicVideoType"));
+            String type = musicType(watch);
             if ("MUSIC_VIDEO_TYPE_ATV".equals(type)) kind = MusicItem.Kind.SONG;
             else if ("MUSIC_VIDEO_TYPE_OMV".equals(type)) kind = MusicItem.Kind.MUSIC_VIDEO;
             else return Optional.empty();
@@ -52,8 +61,25 @@ public final class MusicRendererParser {
             }
             id = string(browse.get("browseId"));
         } else return Optional.empty();
-        try { return Optional.of(new MusicItem(kind, id, name, subtitle, artwork(row))); }
+        try { return Optional.of(new MusicItem(kind, id, name, subtitle, artwork(row), responsive ? artist(column(list(row.get("flexColumns")),1)) : artist(object(row,"subtitle")))); }
         catch (IllegalArgumentException invalid) { return Optional.empty(); }
+    }
+    private static String musicType(Map<String,Object> watch) {
+        return string(object(object(watch,"watchEndpointMusicSupportedConfigs"),"watchEndpointMusicConfig").get("musicVideoType"));
+    }
+    private static String artist(Map<String,Object> text) {
+        LinkedHashSet<String> names = new LinkedHashSet<>();
+        List<?> runs = list(text.get("runs"));
+        for (int i = 0; i < Math.min(100,runs.size()); i++) {
+            Map<String,Object> run = map(runs.get(i));
+            Map<String,Object> endpoint = object(object(run,"navigationEndpoint"),"browseEndpoint");
+            String type = string(object(object(endpoint,"browseEndpointContextSupportedConfigs"),"browseEndpointContextMusicConfig").get("pageType"));
+            String name = string(run.get("text"));
+            if ("MUSIC_PAGE_TYPE_ARTIST".equals(type) && !name.trim().isEmpty()) names.add(name);
+        }
+        StringBuilder joined = new StringBuilder();
+        for (String name : names) { if (joined.length() > 0) joined.append(", "); joined.append(name); }
+        return joined.toString();
     }
     private static String artwork(Map<String,Object> row) {
         Map<String,Object> thumb = object(row, "thumbnail");

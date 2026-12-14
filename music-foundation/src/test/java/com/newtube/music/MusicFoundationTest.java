@@ -160,6 +160,14 @@ public final class MusicFoundationTest {
                     public void failure(MusicRepository.Failure failure){check(failure==MusicRepository.Failure.SIGN_IN_REQUIRED);}
                 });
         check(pageCalls.get()==0);
+        Map<String,Object> overlay = obj("musicItemThumbnailOverlayRenderer",obj("content",obj("musicPlayButtonRenderer",obj("playNavigationEndpoint",watch("MUSIC_VIDEO_TYPE_ATV")))));
+        List<?> overlayColumns = Arrays.asList(obj("musicResponsiveListItemFlexColumnRenderer",obj("text",obj("simpleText","Track"))));
+        Map<String,Object> overlayRow = obj("musicResponsiveListItemRenderer",obj("flexColumns",overlayColumns,
+                "playlistItemData",obj("videoId","abcdefghijk"),"overlay",overlay));
+        check(parser.parse(overlayRow).get().kind==MusicItem.Kind.SONG);
+        Map<String,Object> mismatch = obj("musicResponsiveListItemRenderer",obj("flexColumns",overlayColumns,
+                "playlistItemData",obj("videoId","lmnopqrstuv"),"overlay",overlay));
+        check(!parser.parse(mismatch).isPresent());
         System.out.println("Music foundation: " + checks + " contract checks passed");
     }
 }

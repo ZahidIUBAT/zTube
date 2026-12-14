@@ -6,16 +6,20 @@ import java.util.Objects;
 public final class MusicItem {
     public enum Kind { SONG, MUSIC_VIDEO, ALBUM, ARTIST, PLAYLIST }
     public final Kind kind;
-    public final String id, title, subtitle, artwork;
+    public final String id, title, subtitle, artwork, artist;
     public MusicItem(Kind kind, String id, String title, String subtitle) {
         this(kind, id, title, subtitle, null);
     }
     public MusicItem(Kind kind, String id, String title, String subtitle, String artwork) {
+        this(kind,id,title,subtitle,artwork,"");
+    }
+    public MusicItem(Kind kind, String id, String title, String subtitle, String artwork, String artist) {
         this.kind = Objects.requireNonNull(kind);
         this.id = text(id, 256, false);
         this.title = text(title, 1024, false);
         this.subtitle = text(subtitle == null ? "" : subtitle, 2048, true);
         this.artwork = safeArtwork(artwork);
+        this.artist = text(artist == null ? "" : artist, 1024, true);
         if (playable() && !id.matches("[A-Za-z0-9_-]{11}"))
             throw new IllegalArgumentException("Invalid music video ID");
     }
