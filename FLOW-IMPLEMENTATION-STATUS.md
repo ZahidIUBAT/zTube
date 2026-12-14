@@ -8,6 +8,10 @@ The user wants a complete, account-integrated YouTube Music section, not a manua
 
 Typed music catalog/request/renderer/page contracts, a separate bounded queue, account-generation-safe repository delivery and an account-switch cancellation/state coordinator now exist in `music-foundation/`. The dedicated CI contract run [49365263377](https://github.com/ZahidIUBAT/zTube/actions/runs/49365263377) passed. This code is not yet wired into the Android source ZIP; no new APK, working music sign-in/sync, or complete UI is claimed. The existing release/video experience is unchanged. See the revised plan for remaining implementation gates.
 
+## Full Music section: native integration preview 1.17.69 (validation pending)
+
+Native music pages/search/details, fixed-origin scoped read transport, separate foreground audio service/queue/session, notification/mini-player, music-first lyrics and regular-video arbitration are now implemented in the Android source archive. The old video Music overlay is removed. This is **not complete Metrolist or YouTube Music sync parity**; authenticated/live/device checks and library mutations remain unfinished. See [preview implementation/limits](RELEASE-1.17.69.md). The preview marker keeps the existing stable latest release unchanged.
+
 ## Batch 1: delivered in 1.17.47
 
 - Native persisted Android download-recovery job, serialized with foreground transfers.

@@ -1,6 +1,6 @@
 # Dedicated YouTube Music section — revised product scope
 
-Status: **implementation started: isolated foundation checkpoint; complete section not implemented or released**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
+Status: **native implementation preview in validation (1.17.69); complete section/account-sync parity still unfinished**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
 
 ## Concrete findings from the current source
 
@@ -72,7 +72,7 @@ Reuse the app's existing account only if it supports the music endpoints safely.
 ## Work sequence / release gates
 
 1. **Provider and account foundation**: map actual catalog/read/mutation/auth support; typed models, account scoping, sanitized parser fixtures, failure/cancellation tests. No fake Home/Library placeholders backed by generic video rows.
-2. **Music pages and account reads**: Home/Explore/Search/Library/detail screens, loading/error/continuation states. Review a coherent multi-page visual prototype with the user before calling the section visually approved; the earlier approval covered only the narrower player mockup.
+2. **Music pages and account reads**: Home/Explore/Search/Library/detail screens, loading/error/continuation states. The user subsequently authorized implementation without further confirmation. The earlier player mockup approval is not visual certification of these native pages.
 3. **Music playback isolation**: dedicated queue/player/mini-player UI, explicit single-session handoff and ordinary video restoration. Prove no inappropriate cross-routing.
 4. **Account mutations**: likes and supported playlist/library actions, ownership/confirmation rules, failure rollback and server readback. Do not claim complete account parity based on reads alone.
 5. **Integrated lyrics and polish**: usable music-first lyric layout and provider-safe matching, not a settings-heavy embedded video sheet. Artwork/metadata fallbacks, touch targets, theme/inset/large-font/landscape audit.
@@ -100,3 +100,11 @@ The source is not yet wired to the app and deliberately does not trigger an APK 
 ## Current outcome
 
 Discovery confirms that a Music entry and liked-music routes already exist, but **does not confirm complete YouTube Music account sync**. The next engineering gate is a genuine music provider/auth boundary and typed routing, not another incremental button on the 1.17.68 overlay. No new application version or release was made for this scope correction.
+
+## Native integration checkpoint (1.17.69)
+
+The foundation is now compiled into the Android source archive (canonical-copy CI guard added). Native Music Home/Explore/Library/Liked/search/detail pages, a bounded fixed-origin WEB_REMIX read transport, selected-account credential adapter, separate foreground audio service/music queue, media notification, music mini-player/player and music-first lyric panel are implemented. The obsolete regular-video Music overlay/widget is removed; video play paths include music-pause arbitration.
+
+Read [1.17.69 implementation notes](RELEASE-1.17.69.md) before making any user-facing claims. Existing-account OAuth compatibility, live library correctness, stream playback, notification/handoff and native visuals have **not** been certified on a phone. Full library mutations/sync parity remain absent. A `MUSIC_PREVIEW` marker publishes only a prerelease without replacing stable latest. Validation outcome is recorded in the release notes when CI finishes.
+
+Additional independent response-shape review: InnerTune at `bfba5ecb16795cfc93ecce73d94ca583bcec917c`, `innertube/.../models/{MusicResponsiveListItemRenderer,MusicTwoRowItemRenderer,NavigationEndpoint}.kt`. Used only to verify public response field paths; no GPL implementation/assets copied. The implementation remains independent Java in zTube's existing license.

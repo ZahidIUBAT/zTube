@@ -1,4 +1,4 @@
-# YouTube Music foundation — engineering checkpoint, not a shipped section
+# YouTube Music core — shared with the native Android preview
 
 Independent Java implementation for zTube's clarified music-only product. No upstream GPL source is copied. Dependency-free so the data/state boundary can be tested without Android, network access or account credentials.
 
@@ -17,10 +17,12 @@ Run with JDK 11+:
 ./music-foundation/test.sh
 ```
 
-## Deliberately not wired yet
+## Android integration
 
-The app still uses release 1.17.68. This source is tracked outside the distribution ZIP until its integration is ready; it is not reachable UI and does not claim a new user-facing feature. No account calls, automatic credential reuse or remote mutations occur.
+The canonical Java files above are copied byte-for-byte into `smarttubetv/src/stmobile/java/com/newtube/music/` inside the 1.17.69 source archive. `verify-android-copy.py` checks identity in CI. The native adapter in `com.newtube.mobile.music.catalog` implements bounded JSON conversion, fixed-origin read transport, existing-account header acquisition, native music pages, a separate music playback service/queue, and a music-first lyrics view. See [preview implementation and explicit limits](../RELEASE-1.17.69.md).
 
-Transport/authentication, bounded JSON decoding, broader page/renderer coverage, real provider fixtures, per-account cache implementation, Android integration, music pages/player, and library mutations are still required. The repository rejects stale delivery; the account coordinator cancels registered work when the selected account changes. UI adapters must register/unregister request handles and use that coordinator for every account change. Request specs and synthetic renderer contracts are not live endpoint certification. Unsupported renderer types are omitted conservatively; catalog coverage is not complete.
+The pure-Java contracts are not live provider/authentication certification. The Android transport attempts existing selected-account OAuth only to the fixed music origin and refuses redirects; no refresh tokens/cookies are extracted or persisted. Full music library/write synchronization remains unfinished. No remote mutation API is exposed.
 
-A transport must bind authorization to the captured account ticket, refuse credential forwarding/redirects, bound response sizes and timeouts, report HTTP/session failures, and deliver on the UI state owner's thread. All account changes must go through the eventual coordinator, which clears music state/cache and cancels owned requests. No mutation API is exposed before supported authentication and server readback are proven.
+Read-only request specs include detail navigation and separate search/browse continuations. Strict typed renderer parsing now includes the exact music thumbnail play-overlay path, checking for conflicting primary IDs, and extracts artist names only from explicit artist browse links. Thumbnail URLs are restricted to HTTPS provider image hosts. Broader renderer/entity coverage and real sanitized provider fixtures are still needed.
+
+A transport must bind authorization to the captured account ticket, refuse credential forwarding/redirects, bound response sizes and timeouts, report HTTP/session failures, and deliver on the UI state owner's thread. The Android screen uses the account coordinator to invalidate/cancel work and clear private UI state on identity change. The music service also clears playback on identity change; this is not an atomic cross-service transaction or instant cross-device sync.
