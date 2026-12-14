@@ -118,6 +118,14 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.58.md). Local queue only: no YouTube playlist mutation, remote-list materialization, autoplay disabling, saved queues, drag/multi-select or import/export. Existing playback modes remain authoritative.
 
+## Batch 13: queue title search and multi-select (1.17.59)
+
+- Local literal title filtering, identity-mapped filtered actions and explicit checkbox selection mode.
+- Ordered selected-next and confirmed bulk removal, including hidden selected rows with explicit counts; same guarded one-level Undo.
+- Fourteen new model tests for search, selection validation/order, bulk undo, stale guards and identity lookup.
+
+[Release notes and phone checklist](RELEASE-1.17.59.md). No saved queues, drag/select-all, remote playlist materialization or queue import/export; actual checkbox/filter UI and next-item playback remain device checks.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
