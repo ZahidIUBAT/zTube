@@ -126,6 +126,16 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.59.md). No saved queues, drag/select-all, remote playlist materialization or queue import/export; actual checkbox/filter UI and next-item playback remain device checks.
 
+## Batch 14: direct lyrics and automatic timed matching (1.17.60)
+
+- CC tap opens Lyrics directly; native subtitles remain on long-press/gear. Taller lyrics view and explicit Follow playback resume.
+- Default-on, user-requested automatic LRCLIB metadata lookup when the open track lacks saved lyrics and has a known ready-player duration; persistent off switch and inline disclosure.
+- Conservative unique timed title/artist/duration matching, saved/imported cache protection and one-attempt-per-open-track behavior; manual fallback remains.
+- Lyrics view follows queue video-ID changes, cancels old requests/dialogs and uses current-track import/export/seek guards.
+- Eighteen new policy/cache tests. Live LRCLIB and physical music synchronization are unverified; no full-screen dedicated music mode/EQ or invented timing.
+
+[Release notes and phone checklist](RELEASE-1.17.60.md).
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
