@@ -4,6 +4,10 @@
 
 The user wants a complete, account-integrated YouTube Music section, not a manual overlay for regular videos. Batch 22 delivered only the earlier narrow presentation scope and does **not** complete this revised requirement. Regular video must remain separate/simple. Existing Music/liked routes do not certify full YouTube Music authentication/library synchronization. See [revised scope, source findings and implementation gates](MUSIC-SECTION-IMPLEMENTATION-PLAN.md). No new APK was released for this discovery checkpoint.
 
+## Full Music section: implementation checkpoint 1 (not released)
+
+Typed music catalog/request/renderer/page contracts, a separate bounded queue, account-generation-safe repository delivery and an account-switch cancellation/state coordinator now exist in `music-foundation/`. The dedicated CI contract run [49365263377](https://github.com/ZahidIUBAT/zTube/actions/runs/49365263377) passed. This code is not yet wired into the Android source ZIP; no new APK, working music sign-in/sync, or complete UI is claimed. The existing release/video experience is unchanged. See the revised plan for remaining implementation gates.
+
 ## Batch 1: delivered in 1.17.47
 
 - Native persisted Android download-recovery job, serialized with foreground transfers.

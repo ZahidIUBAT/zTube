@@ -1,6 +1,6 @@
 # Dedicated YouTube Music section — revised product scope
 
-Status: **requested scope, discovery started; not implemented or released**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
+Status: **implementation started: isolated foundation checkpoint; complete section not implemented or released**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
 
 ## Concrete findings from the current source
 
@@ -81,6 +81,21 @@ Reuse the app's existing account only if it supports the music endpoints safely.
 ## Scope not silently included
 
 No promise of full Metrolist source parity, proprietary Premium entitlement bypass, guaranteed access to unavailable media, a new backend account service, copying GPL implementation into the existing license, syncing local lyrics/notes/queues to Google, or a music title-keyword classifier. Upstream services can change; authentication/provider limitations must be reported rather than hidden.
+
+## Foundation implementation checkpoint
+
+Implemented under [`music-foundation/`](music-foundation/README.md), independently of the Android distribution archive:
+
+- Typed immutable music entities and playable-ID validation.
+- Explicit WEB_REMIX read-request specifications with injected client version and separate browse/search continuation routes; no network/authentication claims.
+- Strict responsive/two-row music-renderer parsing: explicit ATV/OMV types and album/artist/playlist page types only. Unknown types, generic videos and podcast episodes are not routed into playback.
+- Bounded page/shelf traversal preserving shelf identity and continuation, distinguishing recognized empty pages from unsupported responses and rejecting provider errors.
+- Account-generation ownership; stale, duplicate and cancelled repository deliveries are rejected. Account coordinator clears the music queue/private-cache adapter and cancels registered requests before the new account can use old state.
+- A music-owned bounded queue with immutable snapshots and revision-checked navigation. No video singleton dependency or engine commands.
+
+Validation: [Music foundation contracts, run 49365263377](https://github.com/ZahidIUBAT/zTube/actions/runs/49365263377) **passed**, compiling with Java 11 target and `-Xlint:all -Werror` and executing synthetic positive/negative parser, request, queue and account/cancellation contracts. Earlier initial foundation run 49365043944 also passed. These are not Android UI, authenticated provider, real response-fixture or audible playback tests. Local JDK compilation was unavailable (the downloaded runtime contains no javac), so compilation/execution was verified in CI instead.
+
+The source is not yet wired to the app and deliberately does not trigger an APK release. Existing 1.17.68 behavior, including its earlier overlay, is unchanged at this checkpoint. Transport/auth, broader provider response coverage with real sanitized fixtures, music screens, account read/write verification and playback handoff remain to implement. No completion or sync-parity claim is justified yet.
 
 ## Current outcome
 
