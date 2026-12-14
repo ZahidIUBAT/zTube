@@ -189,6 +189,15 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.66.md). Keep JSON private; failed provider export may leave an incomplete destination. Existing background/PiP policies still apply; further EQ work skipped.
 
+## Batch 21: guarded saved-queue item editing (1.17.67)
+
+- Saved preview → More → Edit saved items: immediate move-first/up/down and confirmed removal, persisted copy only; no live queue/account mutation or Undo.
+- At least one item remains; whole-queue removal uses existing confirmed Delete. Boundary actions omitted, error state disables item actions until explicit Refresh.
+- Full expected name/ordered ID/title content checks now protect edits and existing Rename/Delete against stale dialogs. Existing save/import/export schema and limits unchanged.
+- Nineteen new edit model tests, including stale rename/delete/content preservation and no active Playlist mutation. No drag/multi-select/arbitrary item insertion or physical UI/playback/storage durability claim.
+
+[Release notes and phone checklist](RELEASE-1.17.67.md). Existing unavailable-item disclosure, repeat/autoplay and player architecture retained; further EQ work skipped.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
