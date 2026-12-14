@@ -115,6 +115,33 @@ public final class MusicFoundationTest {
         rejects(() -> queue.append(Collections.nCopies(301,track("Overflow"))));
         queue.clear(); check(queue.snapshot().index == -1 && snapshot.items.size() == 2);
         check(!queue.move(snapshot.revision, 0));
+        MusicPageParser pageParser = new MusicPageParser();
+        Map<String,Object> continuation = obj("continuations", Arrays.asList(obj("nextContinuationData", obj("continuation", "next-token"))));
+        Map<String,Object> shelf = obj("title",obj("simpleText","For you"), "contents", Arrays.asList(row(watch("MUSIC_VIDEO_TYPE_ATV")), row(watch("MUSIC_VIDEO_TYPE_PODCAST_EPISODE"))));
+        shelf.putAll(continuation);
+        MusicPage page = pageParser.parse(obj("contents", obj("sectionListRenderer", obj("contents", Arrays.asList(obj("musicShelfRenderer", shelf))))));
+        check(page.recognized && page.shelves.size() == 1 && page.shelves.get(0).items.size() == 1);
+        check(page.shelves.get(0).title.equals("For you") && page.shelves.get(0).continuation.equals("next-token"));
+        check(!pageParser.parse(obj("menu", obj("musicShelfRenderer", shelf))).recognized);
+        check(pageParser.parse(obj("contents", obj("sectionListRenderer", obj("contents", Collections.emptyList())))).recognized);
+        rejects(() -> pageParser.parse(obj("error", obj("code", 401))));
+        rejects(() -> pageParser.parse(obj("contents",obj("musicShelfRenderer",obj("contents",Collections.nCopies(1001,row(watch("MUSIC_VIDEO_TYPE_ATV"))))))));
+        check(MusicRequest.continuation(MusicRequest.Route.SEARCH,"next","1.1","en","BD",false).path.equals("/youtubei/v1/search"));
+        AtomicInteger cleared = new AtomicInteger(), cancelled = new AtomicInteger();
+        MusicAccountScope scope = new MusicAccountScope(session, queue, cleared::incrementAndGet);
+        queue.append(Arrays.asList(track("Private")));
+        MusicSession.Ticket beforeSwitch = session.ticket();
+        scope.own(() -> { check(!session.accepts(beforeSwitch)); throw new IllegalStateException("broken cancel"); });
+        scope.own(cancelled::incrementAndGet);
+        scope.select("account-c");
+        check(cleared.get() == 1 && cancelled.get() == 1 && queue.snapshot().current() == null);
+        Thread wrongThread = new Thread(() -> {
+            try { scope.select("wrong"); throw new AssertionError(); }
+            catch (IllegalStateException expected) { cancelled.incrementAndGet(); }
+        });
+        wrongThread.start();
+        try { wrongThread.join(); } catch (InterruptedException e) { throw new AssertionError(e); }
+        check(cancelled.get() == 2);
         System.out.println("Music foundation: " + checks + " contract checks passed");
     }
 }

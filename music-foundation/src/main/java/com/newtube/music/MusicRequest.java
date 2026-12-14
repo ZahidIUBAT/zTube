@@ -5,6 +5,7 @@ import java.util.*;
 /** Read-only WEB_REMIX request specification. Transport/auth is deliberately not guessed here. */
 public final class MusicRequest {
     public enum Page { HOME, EXPLORE, LIBRARY, LIKED_SONGS }
+    public enum Route { BROWSE, SEARCH }
     public static final String ORIGIN = "https://music.youtube.com";
     public final String path;
     public final Map<String, Object> body;
@@ -40,10 +41,11 @@ public final class MusicRequest {
         return new MusicRequest("/youtubei/v1/search", Collections.<String,Object>singletonMap("query", query.trim()),
                 false, version, language, region);
     }
-    public static MusicRequest continuation(String token, String version, String language, String region,
+    public static MusicRequest continuation(Route route, String token, String version, String language, String region,
                                             boolean requiresAccount) {
         MusicItem.text(token, 16384, false);
-        return new MusicRequest("/youtubei/v1/browse", Collections.<String,Object>singletonMap("continuation", token),
+        Objects.requireNonNull(route);
+        return new MusicRequest(route == Route.SEARCH ? "/youtubei/v1/search" : "/youtubei/v1/browse", Collections.<String,Object>singletonMap("continuation", token),
                 requiresAccount, version, language, region);
     }
 }
