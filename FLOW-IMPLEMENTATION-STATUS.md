@@ -93,9 +93,18 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.55.md). OS sleep/suspension can delay pausing; no exact-alarm guarantee, fade-out or end-of-video mode.
 
+## Batch 10: imported on-video caption display (1.17.56)
+
+- Optional imported SRT/WebVTT text over the existing player viewport, with explicit default-off global enable and native-caption-view suppression/fallback.
+- Overlap-aware cue projection, gap/end clearing, playhead-following seeks and speed-independent timestamps; three text sizes and ±30-second display-only adjustment.
+- Background per-video document loading with revision/generation guards and Activity-release cleanup; no new player/session/service or media rewrite.
+- Thirty new timing/view-component regression tests, retaining earlier subtitle/parser/cache checks.
+
+[Release notes and phone checklist](RELEASE-1.17.56.md). This supersedes the earlier lack of on-video imported text but does not install a native CC selector track, preserve source styling/regions, or retrieve online captions. Physical synchronization, PiP and native-caption interoperability still need phone testing.
+
 ## Not yet implemented / next batches
 
-1. **Offline metadata follow-up**: embedded tags, native on-video rendering of imported subtitle tracks and optional association recovery from exported metadata. Manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
+1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
 2. **Optional caption retrieval and notes refinements**: provider-backed caption retrieval if pursued; notes sync, cross-video migration and all-library backup are separate follow-ups. Manual transcript tools shipped in batch 6; private notes with seek/edit/delete/text export in batch 7; per-video JSON backup/restore and note search in batch 8.
 3. **Music UI, queue/EQ/timer refinements**: keep one playback service and avoid competing media sessions. One-shot fixed-duration sleep countdown shipped in batch 9; end-of-video/fade behavior remains separate.
 4. **Optional expansion**: imports/exports, widgets, local discovery/taste controls, profiles and audited local-device transfer.
