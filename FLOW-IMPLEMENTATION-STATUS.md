@@ -171,6 +171,15 @@ Independent implementation in the existing Java/XML/Media3 architecture; no Flow
 
 [Release notes and phone checklist](RELEASE-1.17.64.md). Plain-text private notes/IDs; file-provider cloud behavior belongs to the chosen provider. Oversized libraries need per-video backups.
 
+## Batch 19: saved local queues (1.17.65)
+
+- App-private named current+loaded-tail snapshots with ordered ID/title preview, confirmed Play now / Append / Rename / Delete.
+- Stale active-queue guards before play/append; append deduplicates against current/history/tail and preserves playback. Play replacement discards local queue/history only after confirmation; no Undo claimed.
+- Bounded AtomicFile store: 20 queues, 300 unique IDs each, 80-character names, 200-character title snapshots, 4 MiB file; active device capacity can be lower. No silent corrupt-store reset.
+- Thirty-five new store/action tests. No full remote-list materialization, local-file queue restore, position persistence, export/import, availability preflight or verified unavailable badges; preview states availability is unknown and existing engine errors/recovery apply when played.
+
+[Release notes and phone checklist](RELEASE-1.17.65.md). Repeat/shuffle/autoplay policies unchanged; actual playback/provider/OEM/visual behavior remains a phone check. Further EQ work skipped.
+
 ## Not yet implemented / next batches
 
 1. **Offline metadata follow-up**: embedded tags, native imported-track registration/source-layout preservation and optional association recovery from exported metadata. Optional on-video imported text display shipped in batch 10; manual sidecars/transcripts shipped in batch 6; chapter persistence and user-selected recovery in batch 5. Automatic whole-storage scanning was not added.
