@@ -4,4 +4,13 @@ First stage: artwork-derived tonal roles instead of a fixed accent; bounded domi
 
 Screenshot layout: larger cover, Share/Like beside track details, labelled wider Play/Pause, rounded Previous/Next, queue/sleep/lyrics/repeat/download bottom group. Share uses the existing share action. No shuffle or overflow added. Existing feed/navigation and v71 cleanup remain pinned.
 
-Lyrics currently use the existing sheet; screenshot-style embedded lyrics and advanced sleep dialog still outstanding. Do not claim these as done or exact Metrolist parity. Release held pending compilation, full suite and synthetic visual review. Device validation is not performed.
+Lyrics now toggle inside the artwork region and reuse the existing cache, sync, line-seek and cancellation logic; Lyrics options opens the existing management sheet. Music sleep selection uses hour/minute wheels (1–120 minutes), end-of-song, cancel and timer cancellation through the existing backend. Unsupported fade-out, finish-after-expiry and saved-default options are not shown. Fullscreen lyrics/miniature-artwork metadata parity remains outstanding. Do not claim these as done or exact Metrolist parity. Release held pending compilation, full suite and synthetic visual review. Device validation is not performed.
+
+## Implementation details and review
+- Heart control retains existing account Like/rating action, rather than introducing a separate favourites store. Share calls the existing track share action.
+- Seek shows actual buffered position and uses a tall narrow handle; the track keeps its own inset thickness within the 48dp touch region.
+- Local artwork colors extend to Music's system-bar inset backgrounds and icon contrast; normal video chrome still uses its original branch.
+- Adaptive bitmap loads explicitly disallow hardware bitmaps before sampling. Color callback checks both track ID and image URL; release rejects late color changes. Flat/transparent art gets a deterministic neutral fallback.
+- Added color contrast/sampling, stale callback, embedded lyrics toggle and Share-dispatch regressions. Initial color-test native TLS setup failure was corrected with the same Robolectric Conscrypt isolation used by existing player tests; no runtime TLS code changed.
+- Early synthetic review caught an oversized seek-track fill; layer insets now separate visual thickness from touch height. Early renders are not the final evidence.
+- Final validation in progress: source `6f02ffb5a85dc1ffb699def58b64a4ca03ef3f74`, CI run `49613625973`. Release remains held until reviewed results are available.
