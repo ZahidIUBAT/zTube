@@ -53,7 +53,8 @@ class MusicPlayerUiTest(unittest.TestCase):
 
     def test_panel_owns_no_account_or_catalog(self):
         names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
-        self.assertEqual(len(names),2)
+        self.assertEqual({Path(n).name for n in names},
+                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java'})
         source='\n'.join(self.z.read(n).decode() for n in names)
         for symbol in ('accessToken','refreshToken','YouTubeServiceManager','OkHttpClient','MusicPlaybackService'):
             self.assertNotIn(symbol,source)
