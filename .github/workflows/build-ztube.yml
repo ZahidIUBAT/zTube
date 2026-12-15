@@ -400,13 +400,27 @@ jobs:
         run: |
           set -euo pipefail
           cd "$SOURCE_ROOT"
-          ./gradlew --no-daemon --stacktrace :smarttubetv:testStmobileDebugUnitTest \
-            -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
-            --tests 'com.newtube.mobile.*Test' \
-            2>&1 | tee "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
-          ./gradlew --no-daemon --stacktrace :common:testDebugUnitTest \
-            -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
-            2>&1 | tee -a "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
+          # Retry dependency transport only, on the same runner so successful downloads
+          # are retained. Never retry assertion failures or let a failed final run publish.
+          regression() {
+            local attempt status log="$RUNNER_TEMP/regression-attempt.log"
+            for attempt in 1 2 3; do
+              set +e
+              ./gradlew --no-daemon --stacktrace "$@" \
+                -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
+                2>&1 | tee "$log" | tee -a "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
+              status=${PIPESTATUS[0]}
+              set -e
+              if [[ "$status" == 0 ]]; then return 0; fi
+              if [[ "$attempt" == 3 ]] || ! grep -Eq 'Failed to fetch maven artifact|429|Too Many Requests' "$log"; then
+                return "$status"
+              fi
+              echo "Dependency transport failed; retaining cache and waiting before attempt $((attempt+1))."
+              sleep 45
+            done
+          }
+          regression :smarttubetv:testStmobileDebugUnitTest --tests 'com.newtube.mobile.*Test'
+          regression :common:testDebugUnitTest
 
       - name: Publish readable UI test diagnostics
         if: always() && steps.ui_tests.outcome != 'skipped'
