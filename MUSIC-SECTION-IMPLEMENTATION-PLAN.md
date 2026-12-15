@@ -1,3 +1,7 @@
+## 1.17.71 follow-up — video player cleanup shipped
+
+Signed [1.17.71](https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.71) removes the requested player tools and More submenu, promotes native Repeat/Playback queue, and preserves menu-only feature implementations. Home/Search/Downloads/You/Music navigation remains as recovered in 1.17.70; browse source changes only remove the obsolete PiP restore import/call. The standalone Music Activity/service remain disabled and the Music redesign is still unfinished. [Release scope and verification](RELEASE-1.17.71.md): CI passed 1,377 tests plus one skip; no phone UI certification.
+
 # Dedicated YouTube Music section — revised product scope
 
 ## User correction after 1.17.69 phone failure — authoritative boundary
