@@ -1,0 +1,61 @@
+name: Live Shazam recognition smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/shazam-recognition-smoke.yml'
+      - '.github/scripts/shazam_live_smoke.py'
+      - '.github/scripts/ShazamFingerprintCli.java'
+      - '.github/scripts/shazam_fingerprint_compare.py'
+      - 'zTube*.zip'
+permissions:
+  contents: read
+  checks: write
+jobs:
+  recognize-public-example:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Extract and compile exact app fingerprint implementation
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/shazam-classes"
+          python3 - <<'PY'
+          import os, pathlib, zipfile
+          archives=list(pathlib.Path('.').glob('zTube*.zip'))
+          def version(path):
+              with zipfile.ZipFile(path) as archive:return int(archive.read('zTube/BUILD_VERSION.txt').decode().splitlines()[1])
+          with zipfile.ZipFile(max(archives,key=version)) as archive:
+              pathlib.Path(os.environ['RUNNER_TEMP'],'ShazamFingerprint.java').write_bytes(archive.read('zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/search/recognition/ShazamFingerprint.java'))
+          PY
+          javac -d "$RUNNER_TEMP/shazam-classes" "$RUNNER_TEMP/ShazamFingerprint.java" .github/scripts/ShazamFingerprintCli.java
+      - name: Install public-fixture audio decoder
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install independent fingerprint reference
+        run: python3 -m pip install 'shazamio_core==2.0.0'
+      - name: Recognize public Gloria fixture with Shazam
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -o pipefail
+          { python3 .github/scripts/shazam_fingerprint_compare.py && python3 .github/scripts/shazam_live_smoke.py; } 2>&1 | tee "$RUNNER_TEMP/shazam-smoke.log"
+      - name: Publish readable live recognition diagnostics
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUTCOME: ${{ job.status }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, subprocess
+          path=pathlib.Path(os.environ['RUNNER_TEMP'])/'shazam-smoke.log'
+          text=path.read_text()[-12000:] if path.exists() else 'Live step did not run.'
+          payload={'name':'Shazam live recognition details','head_sha':os.environ['GITHUB_SHA'],'status':'completed','conclusion':'success' if os.environ['OUTCOME']=='success' else 'failure','output':{'title':'Public-clip Shazam recognition','summary':'```text\n'+text+'\n```'}}
+          subprocess.run(['gh','api','--method','POST','repos/'+os.environ['GITHUB_REPOSITORY']+'/check-runs','--input','-'],input=json.dumps(payload),text=True,check=True,stdout=subprocess.DEVNULL)
+          PY

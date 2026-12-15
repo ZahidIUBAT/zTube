@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  checks: write
 
 concurrency:
   group: ztube-build-${{ github.ref }}
@@ -110,6 +111,9 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   build:
+    permissions:
+      contents: write
+      checks: write
     name: Build zTube ${{ needs.discover.outputs.version_name }} ARM64 APK
     needs: discover
     runs-on: ubuntu-24.04
@@ -242,6 +246,7 @@ jobs:
           echo 'Signing secrets are present; secret values are not logged.' >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
 
       - name: Build signed zTube APK (ARM64 only; capture log)
+        id: build_apk
         shell: bash
         env:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
@@ -269,18 +274,192 @@ jobs:
             echo "::error::APK package/version does not match metadata read from ZIP."
             exit 1
           }
+          printf '%s\n' "$badging" | grep -Fx "native-code: 'arm64-v8a'" || {
+            echo "::error::APK contains unexpected native ABIs."
+            exit 1
+          }
+          if printf '%s\n' "$badging" | grep -q '^application-debuggable'; then
+            echo "::error::Release APK must not be debuggable."
+            exit 1
+          fi
           apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f | sort -V | tail -1)"
           "$apksigner" verify --verbose "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk"
           echo "APK built and verified: zTube-${VERSION_NAME}-arm64-v8a.apk" >> "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-build-log.txt"
+
+      - name: Publish build failure details
+        if: failure() && steps.build_apk.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          python3 - <<'PYBUILD'
+          import json, os, pathlib, subprocess
+          log = pathlib.Path('dist') / ('zTube-' + os.environ['VERSION_NAME'] + '-build-log.txt')
+          text = log.read_text(errors='replace')[-24000:] if log.exists() else 'Build log was not created.'
+          for key in ['KEYSTORE_PASSWORD', 'KEY_ALIAS', 'GH_TOKEN']:
+              value = os.environ.get(key, '')
+              if value: text = text.replace(value, '[redacted]')
+          payload = {'name': 'Android build failure details', 'head_sha': os.environ['GITHUB_SHA'],
+                     'status': 'completed', 'conclusion': 'failure',
+                     'output': {'title': 'Sanitized Gradle failure tail', 'summary': '```text\n' + text + '\n```'}}
+          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'build-failure-check.json'
+          target.write_text(json.dumps(payload))
+          subprocess.run(['gh', 'api', '--method', 'POST', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/check-runs',
+                          '--input', str(target)], check=True)
+          PYBUILD
+
+      - name: Verify release certificate and publish public APK identity
+        id: release_identity
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          exec > >(tee "$RUNNER_TEMP/release-identity.log") 2>&1
+          python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+          cert="$RUNNER_TEMP/ztube-release-cert.der"
+          trap 'rm -f "$cert"' EXIT
+          keytool -exportcert -keystore "$RUNNER_TEMP/ztube-release.jks" -alias "$KEY_ALIAS" \
+            -storepass:env KEYSTORE_PASSWORD -file "$cert" >/dev/null
+          apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f | sort -V | tail -1)"
+          python3 .github/scripts/verify_release.py \
+            "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-arm64-v8a.apk" "$cert" "$apksigner" \
+            "dist/zTube-${VERSION_NAME}-verification.json"
+
+      - name: Publish release identity diagnostics
+        if: always() && steps.release_identity.outcome != 'skipped'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          VERIFY_OUTCOME: ${{ steps.release_identity.outcome }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          report = pathlib.Path('dist') / ('zTube-' + os.environ['VERSION_NAME'] + '-verification.json')
+          if report.exists():
+              text = report.read_text()
+          else:
+              log = pathlib.Path(os.environ['RUNNER_TEMP']) / 'release-identity.log'
+              text = log.read_text(errors='replace')[-12000:] if log.exists() else 'Verification did not produce a report.'
+          for key in ['KEYSTORE_PASSWORD', 'KEY_ALIAS', 'GH_TOKEN']:
+              secret = os.environ.get(key, '')
+              if secret: text = text.replace(secret, '[redacted]')
+          payload = {'name': 'Release APK identity', 'head_sha': os.environ['GITHUB_SHA'],
+                     'status': 'completed', 'conclusion': 'success' if os.environ['VERIFY_OUTCOME'] == 'success' else 'failure',
+                     'output': {'title': 'Release signer and APK verification', 'summary': '```text\n' + text + '\n```'}}
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'release-identity.json'
+          path.write_text(json.dumps(payload))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/release-identity.json" --silent
+
+      - name: Inventory release APK contents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 .github/scripts/apk_inventory.py "dist/zTube-${VERSION_NAME}-arm64-v8a.apk" "dist/zTube-${VERSION_NAME}-inventory.json"
+          python3 - <<'PY'
+          import json, os, pathlib
+          text = pathlib.Path('dist/zTube-' + os.environ['VERSION_NAME'] + '-inventory.json').read_text()
+          payload = {'name': 'Release APK contents', 'head_sha': os.environ['GITHUB_SHA'],
+                     'status': 'completed', 'conclusion': 'success',
+                     'output': {'title': 'Read-only size and packaging inventory', 'summary': '```json\n' + text + '\n```'}}
+          pathlib.Path(os.environ['RUNNER_TEMP'] + '/apk-inventory-check.json').write_text(json.dumps(payload))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/apk-inventory-check.json" --silent
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a-apk
-          path: dist/zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a.apk
+          path: |
+            dist/zTube-${{ needs.discover.outputs.version_name }}-arm64-v8a.apk
+            dist/zTube-${{ needs.discover.outputs.version_name }}-verification.json
+            dist/zTube-${{ needs.discover.outputs.version_name }}-inventory.json
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
+
+      - name: Audit removed runtime surface
+        if: steps.build_apk.outcome == 'success'
+        env:
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+        run: python3 .github/scripts/audit_runtime_surface.py "$SOURCE_ROOT"
+
+      - name: Run comprehensive mobile and shared regression tests
+        if: always() && steps.build_apk.outcome == 'success'
+        id: ui_tests
+        timeout-minutes: 20
+        shell: bash
+        env:
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+        run: |
+          set -euo pipefail
+          cd "$SOURCE_ROOT"
+          ./gradlew --no-daemon --stacktrace :smarttubetv:testStmobileDebugUnitTest \
+            -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
+            --tests 'com.newtube.mobile.*Test' \
+            2>&1 | tee "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
+          ./gradlew --no-daemon --stacktrace :common:testDebugUnitTest \
+            -PprofgenPath="$PROFGEN" -PzTubeArm64Only=true -PzTubePersonalBuild=true \
+            2>&1 | tee -a "$GITHUB_WORKSPACE/dist/zTube-${VERSION_NAME}-test-log.txt"
+
+      - name: Publish readable UI test diagnostics
+        if: always() && steps.ui_tests.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+          TEST_OUTCOME: ${{ steps.ui_tests.outcome }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import glob, json, os, pathlib, re, xml.etree.ElementTree as ET
+          root = pathlib.Path(os.environ['SOURCE_ROOT'])
+          suites = []
+          details = []
+          for name in glob.glob(str(root / 'smarttubetv/build/test-results/testStmobileDebugUnitTest/TEST-*.xml')) + glob.glob(str(root / 'common/build/test-results/testDebugUnitTest/TEST-*.xml')):
+              suite = ET.parse(name).getroot()
+              suites.append(suite)
+              for case in suite.findall('testcase'):
+                  for failure in list(case.findall('failure')) + list(case.findall('error')):
+                      details.append(case.get('classname', '') + '.' + case.get('name', '') + '\n' + (failure.text or '')[:2500])
+          summary = 'Mobile/shared tests: ' + os.environ['TEST_OUTCOME'] + '\n\n'
+          if suites:
+              totals = {key: sum(int(s.get(key, '0')) for s in suites) for key in ['tests', 'failures', 'errors', 'skipped']}
+              summary += json.dumps(totals) + '\n\n'
+          if not suites or details:
+              log = pathlib.Path('dist') / ('zTube-' + os.environ['VERSION_NAME'] + '-test-log.txt')
+              if log.exists():
+                  lines = log.read_text(errors='replace').splitlines()
+                  for i, line in enumerate(lines):
+                      if re.search(r'error:|> .*FAILED|What went wrong|Execution failed|Could not resolve|Could not find|Could not GET|No tests found|There were failing tests', line):
+                          details.append('\n'.join(lines[i:i+5]))
+          summary += '\n\n'.join(details)
+          payload = {'name': 'Mobile UI regression details', 'head_sha': os.environ['GITHUB_SHA'],
+                     'status': 'completed', 'conclusion': 'success' if os.environ['TEST_OUTCOME'] == 'success' else 'failure',
+                     'output': {'title': 'Focused mobile UI regression results', 'summary': summary[:60000]}}
+          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'ui-check.json'
+          target.write_text(json.dumps(payload))
+          PY
+          gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/ui-check.json" --silent
+
+      - name: Upload UI regression results (always)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zTube-${{ needs.discover.outputs.version_name }}-ui-regression-results
+          path: |
+            dist/zTube-${{ needs.discover.outputs.version_name }}-test-log.txt
+            ${{ steps.source.outputs.root }}/smarttubetv/build/test-results/testStmobileDebugUnitTest/
+            ${{ steps.source.outputs.root }}/smarttubetv/build/reports/tests/testStmobileDebugUnitTest/
+            ${{ steps.source.outputs.root }}/common/build/test-results/testDebugUnitTest/
+            ${{ steps.source.outputs.root }}/common/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Upload build log artifact (.txt; always)
         if: always()
@@ -290,6 +469,42 @@ jobs:
           path: dist/zTube-${{ needs.discover.outputs.version_name }}-build-log.txt
           if-no-files-found: warn
           retention-days: 30
+
+      - name: Publish directly downloadable APK to GitHub Releases
+        # Publish only after signing, content audit and the complete regression step pass.
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_ROOT: ${{ steps.source.outputs.root }}
+        run: |
+          set -euo pipefail
+          tag="v${VERSION_NAME}"
+          apk="zTube-${VERSION_NAME}-arm64-v8a.apk"
+          (cd dist && sha256sum "$apk" > "$apk.sha256")
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft' > "$RUNNER_TEMP/release-draft.txt"; then
+            if [[ "$(cat "$RUNNER_TEMP/release-draft.txt")" != "true" ]]; then
+              # Never silently replace an already published APK with different bytes.
+              mkdir -p "$RUNNER_TEMP/published"
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$apk.sha256" --dir "$RUNNER_TEMP/published"
+              cmp "dist/$apk.sha256" "$RUNNER_TEMP/published/$apk.sha256"
+              echo "Release $tag already contains this verified APK."
+              exit 0
+            fi
+          else
+            printf 'Signed ARM64 APK for zTube %s (build %s).\n\nDownload the .apk asset directly to install or update. The .sha256 asset provides its checksum.\n\nSigning verification, APK audit and mobile/shared regression tests passed.\n\nBuild: %s/%s/actions/runs/%s\n' \
+              "$VERSION_NAME" "$VERSION_CODE" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" > "$RUNNER_TEMP/release-notes.md"
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "zTube $VERSION_NAME" --notes-file "$RUNNER_TEMP/release-notes.md" --draft
+          fi
+          gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "dist/$apk" "dist/$apk.sha256" --clobber
+          if [[ -f "$SOURCE_ROOT/MUSIC_PREVIEW" ]]; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --prerelease --latest=false
+          else
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          fi
+          echo "### Direct APK download" >> "$GITHUB_STEP_SUMMARY"
+          echo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$apk" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove signing material
         if: always()

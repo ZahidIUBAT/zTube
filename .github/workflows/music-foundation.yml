@@ -1,0 +1,29 @@
+name: Music foundation contracts
+on:
+  push:
+    paths:
+      - 'music-foundation/**'
+      - 'zTube*.zip'
+      - '.github/scripts/test_music_navigation_boundary.py'
+      - '.github/scripts/test_player_cleanup.py'
+      - '.github/workflows/music-foundation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile and exercise music-only data and state boundaries
+        run: ./music-foundation/test.sh
+      - name: Verify Android compiles the same canonical music core
+        run: python3 music-foundation/verify-android-copy.py
+      - name: Guard original navigation and disabled standalone preview
+        run: python3 -m unittest discover -s .github/scripts -p 'test_music_navigation_boundary.py'
+      - name: Guard requested regular video player cleanup
+        run: python3 -m unittest discover -s .github/scripts -p 'test_player_cleanup.py'
