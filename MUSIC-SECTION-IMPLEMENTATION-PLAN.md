@@ -1,5 +1,12 @@
 # Dedicated YouTube Music section — revised product scope
 
+## User correction after 1.17.69 phone failure — authoritative boundary
+
+**Home, Search, Downloads and You remain unchanged. The regular video player stays simple and separate. Only the existing Music section receives the Metrolist-style experience.** The user rejected the standalone replacement/navigation takeover; do not ask for further confirmation.
+
+1.17.70 is a recovery, not completion: restore the browse shell byte-for-byte to its pre-preview version, disable standalone Music Activity/service, and keep the obsolete regular-video Music overlay removed. The original Music feed is temporarily restored. The 1.17.69 preview is withdrawn as a recommended build. See [navigation recovery notes](RELEASE-1.17.70.md). Prior implementation entries below are historical, not proof of a working or approved product.
+
+
 Status: **signed native implementation preview released (1.17.69); complete section/account-sync parity still unfinished**. This supersedes the limited player-presentation scope of 1.17.68. The user clarified after phone screenshots that they want a complete Metrolist-style music section, connected to their YouTube Music account, while ordinary video pages/player remain separate and simple.
 
 ## Concrete findings from the current source

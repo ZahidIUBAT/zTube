@@ -1,5 +1,7 @@
 # zTube 1.17.69 — native YouTube Music engineering preview
 
+> **Withdrawn as a recommended build after phone feedback.** The standalone Music screen failed to load and violated the intended app-navigation boundary. Do not treat this as a successful Music implementation. See [1.17.70 navigation recovery](RELEASE-1.17.70.md). The automation results below are historical and do not certify device/provider usability.
+
 **Status: signed native preview released; automated checks passed. Not the complete requested Music product.**
 
 [Download ARM64 APK](https://github.com/ZahidIUBAT/zTube/releases/download/v1.17.69/zTube-1.17.69-arm64-v8a.apk). Open the existing **Music** destination (You → Music, or the optional Music navbar entry), not the regular video player gear. Published as a prerelease; stable latest remains 1.17.68.
