@@ -12,4 +12,4 @@ See [detailed source/design review and exclusions](MUSIC-PLAYER-UI-REVIEW.md).
 - No GPL implementation or assets copied. Metrolist's Compose player cannot be literally dropped into this native View app; this is an independent adaptation, not pixel-identical import.
 
 ## Validation
-Pending Android CI and native-render review. Local: 14 archive boundary/cleanup tests, Java syntax and XML/runtime audits passed. New Android tests exercise origin/state/seek/lifecycle/layout and capture a synthetic portrait render. No phone/provider/account verification; do not describe this preview as perfect parity.
+Pending Android CI and native-render review. Local: 16 archive boundary/cleanup tests, Java syntax and XML/runtime audits passed. New Android tests exercise origin/state/seek/lifecycle/layout and capture synthetic light/dark portrait and wide renders. No phone/provider/account verification; do not describe this preview as perfect parity.

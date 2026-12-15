@@ -28,6 +28,6 @@ Metrolist is GPLv3. No upstream implementation/assets are copied into zTube. The
 
 ## Validation and remaining limits
 - Automated tests cover origin isolation, sparse retry/regular-video reset, seek overflow/clamping/live guards, responsive-mode thresholds, metadata replacement, real host callback dispatch, external state refresh, visible errors, rebuild-without-playback commands, lifecycle polling disposal and compact/wide sizing.
-- Native Robolectric portrait rendering is captured for visual review. It is a synthetic layout with bundled placeholder artwork, **not a device screenshot or authenticated playback test**.
+- Native Robolectric light/dark portrait and wide rendering is captured for visual review. These are synthetic layouts with bundled placeholder artwork, **not device screenshots or authenticated playback tests**.
 - Archive guards pin the existing browse/feed/navigation files byte-for-byte and forbid standalone Music reactivation/new playback engines.
 - Android CI compilation/signing/full regression tests and captured render must pass before delivery. Device touch, network/provider, cutout/gesture navigation and actual account behaviour still need phone verification; do not call this perfect parity.

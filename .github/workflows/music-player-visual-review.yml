@@ -48,15 +48,17 @@ jobs:
         run: |
           python3 - <<'PY'
           import base64, hashlib, json, os, pathlib, subprocess
-          image=next(pathlib.Path('render').rglob('music-player-portrait.png'))
-          raw=image.read_bytes()
-          encoded=base64.b64encode(raw).decode()
-          if len(encoded)>60000: raise SystemExit('Render exceeds bounded check payload; use Actions artifact')
-          payload={'name':'Music player render review','head_sha':os.environ['REVIEW_SHA'],
-                   'status':'completed','conclusion':'success',
-                   'output':{'title':'Native synthetic portrait render (not a device screenshot)',
-                             'summary':f"Source run {os.environ['REVIEW_RUN']}. PNG SHA-256 `{hashlib.sha256(raw).hexdigest()}`. This check transports visual evidence; it does not assert visual correctness.",
-                             'text':'PNG_BASE64\n'+encoded}}
-          path=pathlib.Path(os.environ['RUNNER_TEMP'])/'render-check.json';path.write_text(json.dumps(payload))
-          subprocess.run(['gh','api','--method','POST',f"repos/{os.environ['GITHUB_REPOSITORY']}/check-runs",'--input',str(path),'--silent'],check=True)
+          images=sorted(pathlib.Path('render').rglob('music-player-*.png'))
+          if not images: raise SystemExit('No player render found')
+          for image in images:
+              raw=image.read_bytes()
+              encoded=base64.b64encode(raw).decode()
+              if len(encoded)>60000: raise SystemExit('Render exceeds bounded check payload; use Actions artifact')
+              payload={'name':'Music player render review: '+image.stem,'head_sha':os.environ['REVIEW_SHA'],
+                       'status':'completed','conclusion':'success',
+                       'output':{'title':'Native synthetic render (not a device screenshot)',
+                                 'summary':f"Source run {os.environ['REVIEW_RUN']}. PNG SHA-256 `{hashlib.sha256(raw).hexdigest()}`. This check transports visual evidence; it does not assert visual correctness.",
+                                 'text':'PNG_BASE64\n'+encoded}}
+              path=pathlib.Path(os.environ['RUNNER_TEMP'])/'render-check.json';path.write_text(json.dumps(payload))
+              subprocess.run(['gh','api','--method','POST',f"repos/{os.environ['GITHUB_REPOSITORY']}/check-runs",'--input',str(path),'--silent'],check=True)
           PY
