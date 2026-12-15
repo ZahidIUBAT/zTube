@@ -19,6 +19,14 @@ class MusicPlayerUiTest(unittest.TestCase):
     def test_browse_and_feed_navigation_remain_byte_identical_to_71(self):
         self.assertEqual(hashlib.sha256(self.z.read(PHONE+'ui/browse/MobileBrowseActivity.java')).hexdigest(),
                          'ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f')
+    def test_feed_presenter_and_video_data_are_unchanged(self):
+        base='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/'
+        for path,sha in {
+            'app/presenters/BrowsePresenter.java':'f707366da210973524c76115b4dd7dfb909ecb47330412b749a0f40cebd00d6a',
+            'app/models/data/Video.java':'1727aab0589fe98f9638edf933f6b156a70a93c561e9f189abf8baaf3d2a0830',
+        }.items():
+            self.assertEqual(hashlib.sha256(self.z.read(base+path)).hexdigest(),sha)
+
     def test_panel_has_no_replacement_engine_or_provider(self):
         source=self.read('music/player/MusicPlayerPanel.java')
         for symbol in ('new ExoPlayer','MusicApi','MusicHomeActivity','startActivity','new MediaSession','onTouchEvent','setOnTouchListener'):
@@ -37,6 +45,12 @@ class MusicPlayerUiTest(unittest.TestCase):
                        'if (mMusicPresentation) return PlayerContainerLayout.SWIPE_NONE'):
             self.assertIn(symbol,source)
         self.assertNotIn('MusicHomeActivity.class',source)
+    def test_music_minimizes_as_existing_audio_artwork_not_a_black_video(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        self.assertIn('return mQuickAudioOnly || mMusicPresentation;',source)
+        self.assertIn('if (!mMusicPresentation && layoutOrientation() == Configuration.ORIENTATION_LANDSCAPE)',source)
+        self.assertIn('if (mBackgroundAudioMode || mQuickAudioOnly || mMusicPresentation)',source)
+
     def test_panel_owns_no_account_or_catalog(self):
         names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
         self.assertEqual(len(names),2)

@@ -23,7 +23,7 @@ Metrolist is GPLv3. No upstream implementation/assets are copied into zTube. The
 - Attached inside the **existing** `MobilePlaybackActivity`; no second Activity, ExoPlayer, service, queue, feed or account system. Controls call the existing presenter, rating/download actions, native repeat/queue picker and lyrics/sleep sheets.
 - Video renderer is disabled only while artwork presentation/background/audio mode requires it; no persistent preference is changed. Regular playback re-enables it according to its own state.
 - No manual switch on arbitrary video. No rotating artwork, visualizer, EQ, Shuffle or system PiP. Native video gear cleanup is preserved.
-- Music panel has no content-swipe listeners. Existing navbar/feed navigation is untouched. Existing in-app mini player remains; this iteration does not replace its feed-embedded UI.
+- Music panel has no content-swipe listeners. Existing navbar/feed navigation is untouched. Existing in-app mini player remains; the Music presentation reports audio-only state to its existing artwork fallback (avoiding a black disabled-video surface). Music Back minimizes in either orientation. This iteration does not replace its feed-embedded UI.
 - No provider/account-sync changes or promises: this is the existing Music feed, including its existing limitations. Nested screens lacking explicit Music provenance use the ordinary player rather than guessing.
 
 ## Validation and remaining limits
