@@ -4,7 +4,7 @@
 
 **Home, Search, Downloads and You remain unchanged. The regular video player stays simple and separate. Only the existing Music section receives the Metrolist-style experience.** The user rejected the standalone replacement/navigation takeover; do not ask for further confirmation.
 
-1.17.70 is a recovery, not completion: restore the browse shell byte-for-byte to its pre-preview version, disable standalone Music Activity/service, and keep the obsolete regular-video Music overlay removed. The original Music feed is temporarily restored. The 1.17.69 preview is withdrawn as a recommended build. See [navigation recovery notes](RELEASE-1.17.70.md). Prior implementation entries below are historical, not proof of a working or approved product.
+Signed 1.17.70 recovery is released (build 49440261738 attempt 2 passed; 1,667 tests passed / one skipped / zero failures/errors; three navigation-boundary checks passed). This is a recovery, not completion: restore the browse shell byte-for-byte to its pre-preview version, disable standalone Music Activity/service, and keep the obsolete regular-video Music overlay removed. The original Music feed is temporarily restored. The 1.17.69 preview is withdrawn as a recommended build. See [navigation recovery notes](RELEASE-1.17.70.md). Prior implementation entries below are historical, not proof of a working or approved product.
 
 
 ## Music scope correction after 1.17.68 phone feedback
