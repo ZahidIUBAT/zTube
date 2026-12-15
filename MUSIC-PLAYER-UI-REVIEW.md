@@ -1,0 +1,33 @@
+# Music player UI adaptation — existing feed preserved
+
+## Latest user scope
+Keep the Music feed intact. Adapt **only the player UI** from Metrolist's design; do not revive the standalone Music screen or replace the app's navigation/catalog/account stack. This supersedes the earlier whole-section redesign scope for this iteration.
+
+## Reference examined
+MetrolistGroup/Metrolist pinned at `585c28bf6beb9a6933e3f53ebd94a63e1ff69dd7`. Downloaded a 53-file review set (29,995 lines including licence) covering shared player, queue, lyric components and Android/shared mini players. Inspected relevant layout/control, sizing, artwork provenance, lifecycle, seek and presentation policies. This is not a claim that every upstream line or optional feature has been independently verified.
+
+Relevant upstream files under `shared/src/commonMain/kotlin/com/metrolist/shared/ui/`:
+- `player/PlayerScreen.kt`: presentation/session coordination and screen visibility.
+- `player/PlayerLayout.kt`, `PlayerLayoutMode.kt`: artwork-first portrait, constrained/two-pane landscape, scrolling when vertical space is insufficient.
+- `player/PlayerTrackPresentation.kt`, `PlayerArtworkHandoff.kt`, `PlayerBackgroundTransition.kt`: track/art matching, cancellation, sparse metadata and lifecycle.
+- `player/PlayerProgressSlider.kt`: duration guards, track-keyed seek state, live behaviour and active-only updates.
+- `player/PlayerBottomControls.kt`, `QueueScreen.kt`: transport/secondary controls, repeat, lyrics and queue entry points.
+- `player/PlayerArtworkSwipePolicy.kt`: optional artwork gestures. Deliberately not adopted: preserve the user's no-content-swipe boundary.
+- `components/lyrics/*`, `components/MiniPlayer.kt`: lyric timing/follow/lifecycle and mini-player separation; keep zTube's existing implementations rather than invent provider parity.
+
+Metrolist is GPLv3. No upstream implementation/assets are copied into zTube. The new native Android View code is independently written; this is a **design/behaviour adaptation, not a literal Compose import or pixel-identical fork**. No licence claim is changed.
+
+## Implementation boundary
+- `MusicPlayerPolicy`: activates the presentation only for explicit original Music group/section provenance. No title/uploader guessing. Same-track sparse retries preserve presentation; explicit regular contexts and other bare videos do not inherit it.
+- `MusicPlayerPanel`: artwork-first portrait/two-pane wide layout, title/artist, guarded seek/times, previous/play/next, actual Like/download/repeat state, Lyrics/queue/sleep actions. Placeholder/error artwork, visible buffering/playback errors, light/dark theme and compact scrolling are included.
+- Attached inside the **existing** `MobilePlaybackActivity`; no second Activity, ExoPlayer, service, queue, feed or account system. Controls call the existing presenter, rating/download actions, native repeat/queue picker and lyrics/sleep sheets.
+- Video renderer is disabled only while artwork presentation/background/audio mode requires it; no persistent preference is changed. Regular playback re-enables it according to its own state.
+- No manual switch on arbitrary video. No rotating artwork, visualizer, EQ, Shuffle or system PiP. Native video gear cleanup is preserved.
+- Music panel has no content-swipe listeners. Existing navbar/feed navigation is untouched. Existing in-app mini player remains; this iteration does not replace its feed-embedded UI.
+- No provider/account-sync changes or promises: this is the existing Music feed, including its existing limitations. Nested screens lacking explicit Music provenance use the ordinary player rather than guessing.
+
+## Validation and remaining limits
+- Automated tests cover origin isolation, sparse retry/regular-video reset, seek overflow/clamping/live guards, responsive-mode thresholds, metadata replacement, real host callback dispatch, external state refresh, visible errors, rebuild-without-playback commands, lifecycle polling disposal and compact/wide sizing.
+- Native Robolectric portrait rendering is captured for visual review. It is a synthetic layout with bundled placeholder artwork, **not a device screenshot or authenticated playback test**.
+- Archive guards pin the existing browse/feed/navigation files byte-for-byte and forbid standalone Music reactivation/new playback engines.
+- Android CI compilation/signing/full regression tests and captured render must pass before delivery. Device touch, network/provider, cutout/gesture navigation and actual account behaviour still need phone verification; do not call this perfect parity.

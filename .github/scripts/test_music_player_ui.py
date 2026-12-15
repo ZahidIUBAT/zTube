@@ -1,0 +1,47 @@
+"""Ensure the player-only adaptation cannot replace the existing Music feed."""
+import hashlib
+from pathlib import Path
+import unittest
+import zipfile
+
+ROOT=Path(__file__).resolve().parents[2]
+PHONE='zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/'
+
+class MusicPlayerUiTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        def version(path):
+            with zipfile.ZipFile(path) as z:return int(z.read('zTube/BUILD_VERSION.txt').decode().splitlines()[1])
+        cls.z=zipfile.ZipFile(max(ROOT.glob('zTube*.zip'),key=version))
+    @classmethod
+    def tearDownClass(cls):cls.z.close()
+    def read(self,name):return self.z.read(PHONE+name).decode()
+    def test_browse_and_feed_navigation_remain_byte_identical_to_71(self):
+        self.assertEqual(hashlib.sha256(self.z.read(PHONE+'ui/browse/MobileBrowseActivity.java')).hexdigest(),
+                         'ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f')
+    def test_panel_has_no_replacement_engine_or_provider(self):
+        source=self.read('music/player/MusicPlayerPanel.java')
+        for symbol in ('new ExoPlayer','MusicApi','MusicHomeActivity','startActivity','new MediaSession','onTouchEvent','setOnTouchListener'):
+            self.assertNotIn(symbol,source)
+        self.assertIn('host.action(action)',source)
+        self.assertIn('removeCallbacks(tick)',source)
+    def test_track_origin_is_not_inferred_from_title(self):
+        source=self.read('music/player/MusicPlayerPolicy.java')
+        self.assertIn('TYPE_MUSIC',source)
+        for symbol in ('getTitle','getAuthor','contains("music")'):self.assertNotIn(symbol,source)
+    def test_existing_session_and_actions_are_reused(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        for symbol in ('syncMusicPresentation(item)','MusicPlayerPanel.Host','onRateTapped(R.id.action_thumbs_up)',
+                       'case DOWNLOAD: onDownloadTapped()', 'case LYRICS: showLyricsSheet()',
+                       'case QUEUE: openPlayerOption(R.id.action_playback_queue, false)',
+                       'if (mMusicPresentation) return PlayerContainerLayout.SWIPE_NONE'):
+            self.assertIn(symbol,source)
+        self.assertNotIn('MusicHomeActivity.class',source)
+    def test_panel_owns_no_account_or_catalog(self):
+        names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
+        self.assertEqual(len(names),2)
+        source='\n'.join(self.z.read(n).decode() for n in names)
+        for symbol in ('accessToken','refreshToken','YouTubeServiceManager','OkHttpClient','MusicPlaybackService'):
+            self.assertNotIn(symbol,source)
+
+if __name__=='__main__':unittest.main()

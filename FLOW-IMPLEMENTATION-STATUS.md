@@ -1,3 +1,7 @@
+## Latest scope — keep feed intact, adapt only the Music player UI
+
+The user's current request supersedes the older whole-section redesign plan below: preserve the existing Music feed and all navigation, and adapt only the Metrolist-inspired player presentation. No standalone Music screen/service reactivation or provider/account rewrite. See [Music player review](MUSIC-PLAYER-UI-REVIEW.md) and [1.17.72 validation status](RELEASE-1.17.72.md). Earlier entries below are historical, not the scope of this iteration.
+
 ## 1.17.71 follow-up — video player cleanup shipped
 
 Signed [1.17.71](https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.71) removes the requested player tools and More submenu, promotes native Repeat/Playback queue, and preserves menu-only feature implementations. Home/Search/Downloads/You/Music navigation remains as recovered in 1.17.70; browse source changes only remove the obsolete PiP restore import/call. The standalone Music Activity/service remain disabled and the Music redesign is still unfinished. [Release scope and verification](RELEASE-1.17.71.md): CI passed 1,377 tests plus one skip; no phone UI certification.

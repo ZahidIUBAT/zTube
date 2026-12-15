@@ -447,6 +447,15 @@ jobs:
           PY
           gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/ui-check.json" --silent
 
+      - name: Upload native Music player visual review
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: zTube-${{ env.VERSION_NAME }}-music-player-visual-review
+          path: ${{ steps.source.outputs.root }}/smarttubetv/build/outputs/music-player-review/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload UI regression results (always)
         if: always()
         uses: actions/upload-artifact@v7
