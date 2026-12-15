@@ -211,6 +211,13 @@ jobs:
         with:
           # The wrapper is SHA-256 pinned above; skip the action's generic unknown-wrapper check.
           validate-wrappers: false
+          cache-read-only: false
+
+      - name: Cache Robolectric runtime artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: ${{ runner.os }}-robolectric-runtimes-v1
 
       - name: Install Android NDK and pinned profile generator
         shell: bash
