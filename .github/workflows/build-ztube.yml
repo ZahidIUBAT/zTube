@@ -488,6 +488,10 @@ jobs:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
         run: |
           set -euo pipefail
+          if [[ -f "$SOURCE_ROOT/RELEASE_HOLD" ]]; then
+            echo "Release held for visual/control review; verified artifacts remain available."
+            exit 0
+          fi
           tag="v${VERSION_NAME}"
           apk="zTube-${VERSION_NAME}-arm64-v8a.apk"
           (cd dist && sha256sum "$apk" > "$apk.sha256")
