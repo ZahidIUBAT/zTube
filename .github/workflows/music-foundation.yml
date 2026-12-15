@@ -5,6 +5,7 @@ on:
       - 'music-foundation/**'
       - 'zTube*.zip'
       - '.github/scripts/test_music_navigation_boundary.py'
+      - '.github/scripts/test_player_cleanup.py'
       - '.github/workflows/music-foundation.yml'
   workflow_dispatch:
 permissions:
@@ -24,3 +25,5 @@ jobs:
         run: python3 music-foundation/verify-android-copy.py
       - name: Guard original navigation and disabled standalone preview
         run: python3 -m unittest discover -s .github/scripts -p 'test_music_navigation_boundary.py'
+      - name: Guard requested regular video player cleanup
+        run: python3 -m unittest discover -s .github/scripts -p 'test_player_cleanup.py'

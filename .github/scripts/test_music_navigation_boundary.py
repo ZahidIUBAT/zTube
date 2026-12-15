@@ -24,10 +24,10 @@ class MusicNavigationBoundaryTest(unittest.TestCase):
     def source(self, suffix):
         return self.archive.read('zTube/smarttubetv/src/stmobile/' + suffix)
 
-    def test_browse_shell_matches_pre_preview_version_exactly(self):
+    def test_browse_shell_matches_recovery_except_removed_pip_hook(self):
         source = self.source('java/com/newtube/mobile/ui/browse/MobileBrowseActivity.java')
         self.assertEqual(hashlib.sha256(source).hexdigest(),
-                         '4ad1c8888073fa98c0bc80df6c6a774c32b3f743130163b9624a70b3d6251980')
+                         'ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f')
 
     def test_standalone_music_components_are_disabled(self):
         manifest = ET.fromstring(self.source('AndroidManifest.xml'))
