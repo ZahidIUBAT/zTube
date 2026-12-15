@@ -31,3 +31,11 @@ Metrolist is GPLv3. No upstream implementation/assets are copied into zTube. The
 - Native Robolectric light/dark portrait and wide rendering is captured for visual review. These are synthetic layouts with bundled placeholder artwork, **not device screenshots or authenticated playback tests**.
 - Archive guards pin the existing browse/feed/navigation files byte-for-byte and forbid standalone Music reactivation/new playback engines.
 - Android CI compilation/signing/full regression tests and captured render must pass before delivery. Device touch, network/provider, cutout/gesture navigation and actual account behaviour still need phone verification; do not call this perfect parity.
+
+### Latest verification status
+- Source `2d9e5eccf1d3c7ae371c6050493cf66d87c96237`; source ZIP SHA-256 `064715317203e2bc6a2a1561b88097c4e0b70a5072084a3589b61ddedaf16216`.
+- Android build, signing/certificate verification, APK inventory and removed-runtime audit succeeded in run `49564647892`. Music foundation contracts and live Shazam smoke workflow passed.
+- All 25 local archive/contract tests pass; 215 mobile Java files parse without syntax errors.
+- Light/dark portrait and wide synthetic native renders reviewed: Play contrast and compact artwork clipping corrected. Latest renders are byte-identical to the reviewed captures. These are not phone screenshots.
+- Native-metrics artwork viewport regression passes in the latest executed mobile suite. That attempt executed 1041 tests with two infrastructure failures fetching Robolectric Android 13/14 JARs and one skip; it is **not a full passing suite**. The retry failed before test execution resolving Maven dependencies (including JUnit). Release remains blocked; no 1.17.72 release published.
+- Full mobile/shared green run and real-device playback/touch/inset validation remain outstanding. No claim of exact Metrolist parity or exhaustive upstream review.
