@@ -28,3 +28,14 @@ See [lyrics implementation/QA review](LYRICS-PLAYER-REVIEW.md) and [player adapt
 
 ## Honest limits
 Lyrics coverage depends on LRCLIB or imported files. No live LRCLIB availability test, phone touch/cutout validation or authenticated provider/account validation is claimed. Word-level karaoke, translation/romanization providers and Metrolist's full lyrics editing/sharing suite are not implemented. This is an independent native design/behaviour adaptation, not pixel-identical or complete upstream parity. Shuffle and overflow remain excluded.
+
+## Published full/stable release
+- Source: `cf289636dcbc33ec4d8ae7b17e24d21b166b62e3`.
+- [Final CI 49674689745](https://github.com/ZahidIUBAT/zTube/actions/runs/49674689745): success, **1433 tests / 0 failures / 0 errors / 1 skipped**. All signing/inventory/runtime gates and foundation/live-Shazam workflows passed.
+- [Download ARM64 APK](https://github.com/ZahidIUBAT/zTube/releases/download/v1.17.74/zTube-1.17.74-arm64-v8a.apk) — 48,560,775 bytes.
+- APK SHA-256: `868e92172d06d362d0d4ec6094b92bfc4b820f874ed2a85c6d1ceaa8f11b92cb`.
+- Signer SHA-256: `accb443d86203ed252fee854b70788b5425966267857d44ccc93b576a54ac442` (baseline match).
+- Source ZIP SHA-256: `dc1b01801a71a6aa7699ce58d9b39e71474f3f12cfd605419cfb9fef794a638b`.
+- GitHub's uploaded APK digest matches the CI-verified checksum. The checksum asset's upload digest matches the expected checksum-file contents; direct asset download from this sandbox encountered its known redirected-host EOF limitation.
+- Six native captures from the published-source run are byte-identical to the reviewed captures: portrait, dark, wide, adaptive, lyrics, lyrics inside the real player. Evidence transport does not replace phone validation.
+- Release API confirms `isDraft=false`, `isPrerelease=false`; latest stable tag is **v1.17.74**. Earlier v74 hold/blocker notes are superseded by this result.

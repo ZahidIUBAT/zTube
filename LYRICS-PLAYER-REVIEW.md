@@ -22,3 +22,6 @@ Deterministic tests use fake search callbacks and a direct cache executor, not l
 Provider availability, real-phone gestures/cutouts, authenticated playback and universal song coverage cannot be certified by these tests. Word-level karaoke, translation/romanization providers and the entire Metrolist lyrics editor/sharing system are not implemented or claimed.
 
 Final run/source, counts, render review and release identity are recorded in `RELEASE-1.17.74.md` when validation completes.
+
+## Completed release checks
+Full stable v1.17.74 published from `cf289636dcbc33ec4d8ae7b17e24d21b166b62e3`, run `49674689745`: **1433 tests, zero failures/errors, one skipped**. All six published-source native captures match the reviewed render bytes. API confirms v1.17.74 is latest stable, not a prerelease. See the release document for verified APK/signing identity. Real-device/provider limitations above remain unchanged.
