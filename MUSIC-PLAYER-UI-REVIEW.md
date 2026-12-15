@@ -49,3 +49,6 @@ Published **v1.17.72 as a prerelease**; stable latest remains v1.17.68.
 - Signer SHA-256: `accb443d86203ed252fee854b70788b5425966267857d44ccc93b576a54ac442` (matches baseline).
 
 Synthetic light/dark portrait and wide renders were reviewed. Real-phone playback, touch, inset/cutout and account/provider behaviour remain unverified; no exact-parity claim. Existing Music feed/navigation and v71 cleanup are retained.
+
+## Screenshot-driven v74 follow-up
+The user supplied Metrolist references with artwork-adaptive colors. Work now includes locally sampled tonal roles, Share/heart metadata actions, labelled wide transport, buffered seek with a narrow tall handle, grouped bottom controls, embedded existing lyrics above retained transport, and a Music-only supported-range hour/minute sleep dialog. No shuffle/overflow was restored. Unsupported fade/expiry-then-finish/default timer options are omitted. See `RELEASE-1.17.74.md` for source identity, actual test failures/fixes and current Maven download release blocker. v74 is held, not released or claimed as exact parity.
