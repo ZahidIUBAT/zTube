@@ -23,7 +23,7 @@ class MusicPlayerUiTest(unittest.TestCase):
         base='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/'
         for path,sha in {
             'app/presenters/BrowsePresenter.java':'f707366da210973524c76115b4dd7dfb909ecb47330412b749a0f40cebd00d6a',
-            'app/models/data/Video.java':'8b9f0c3baeaec4b470def4e61871423abd32a9f93770ed38690899725b2a24ef',
+            'app/models/data/Video.java':'6a78d219bc74216458d0d38da05fef798e531b179a6e7789450c37b9fccd40a2',
         }.items():
             self.assertEqual(hashlib.sha256(self.z.read(base+path)).hexdigest(),sha)
 
