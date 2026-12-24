@@ -15,3 +15,8 @@ Second stage in this source: expanded Music lyrics with restore control and Back
 Source `b206c6d` / CI `51515592934` passed 1447 tests, 0 failures/errors, 1 skipped; compiled/signed/inventory/runtime gates passed. Expanded-lyrics and active-timer synthetic captures were reviewed. Later source includes download-state improvements and needs its own full results. No phone fade/expiry/gesture behaviour is claimed as verified.
 
 Latest feature source `5faa353` / CI `51516901383`: 1449 tests, zero failures/errors, one skipped. Build/signing/inventory/runtime gates passed. Native download-progress capture from render workflow `51518043435` reviewed. RELEASE_HOLD remains; v1.17.75 is still the published baseline. See MUSIC-WORK-STATUS.md for remaining scope and unperformed device QA.
+
+### Entry-path isolation follow-up (held)
+Video now snapshots explicit Music/regular-video provenance without retaining its weak browse group. `Video.from(Video)` and lightweight `copy()` preserve it; live explicit context/reparenting overrides the snapshot. MusicPlayerPolicy only falls back to same-track session state for truly unclassified retries. A queued regular video with a collected browse group cannot inherit Music presentation solely because it has the active song's ID. No title/artist/queue-flag classification, global ID registry or persistent origin storage is introduced. Feed/navigation code is untouched; the Video data hash gate was deliberately updated for this reviewed provenance-only change.
+
+Added six deterministic regression tests for weak-group collection, both copy paths, mixed Music/video item transitions, same-ID regular context, reparenting and unknown/cleared context. These do not establish all nested entry routes or phone lifecycle behaviour.

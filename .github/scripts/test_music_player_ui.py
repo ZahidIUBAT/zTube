@@ -19,11 +19,11 @@ class MusicPlayerUiTest(unittest.TestCase):
     def test_browse_and_feed_navigation_remain_byte_identical_to_71(self):
         self.assertEqual(hashlib.sha256(self.z.read(PHONE+'ui/browse/MobileBrowseActivity.java')).hexdigest(),
                          'ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f')
-    def test_feed_presenter_and_video_data_are_unchanged(self):
+    def test_feed_presenter_unchanged_and_video_provenance_reviewed(self):
         base='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/'
         for path,sha in {
             'app/presenters/BrowsePresenter.java':'f707366da210973524c76115b4dd7dfb909ecb47330412b749a0f40cebd00d6a',
-            'app/models/data/Video.java':'1727aab0589fe98f9638edf933f6b156a70a93c561e9f189abf8baaf3d2a0830',
+            'app/models/data/Video.java':'7cbda330b4ed6213a72445c0d2012cc25e18671e9c693f41299a62e5f28d856c',
         }.items():
             self.assertEqual(hashlib.sha256(self.z.read(base+path)).hexdigest(),sha)
 
@@ -55,7 +55,8 @@ class MusicPlayerUiTest(unittest.TestCase):
 
     def test_track_origin_is_not_inferred_from_title(self):
         source=self.read('music/player/MusicPlayerPolicy.java')
-        self.assertIn('TYPE_MUSIC',source)
+        self.assertIn('Video.PLAYBACK_ORIGIN_MUSIC',source)
+        self.assertIn('origin == Video.PLAYBACK_ORIGIN_UNKNOWN',source)
         for symbol in ('getTitle','getAuthor','contains("music")'):self.assertNotIn(symbol,source)
     def test_existing_session_and_actions_are_reused(self):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
