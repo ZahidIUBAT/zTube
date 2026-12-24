@@ -1,0 +1,6 @@
+# Local source inspection and packaging workspace
+.work/
+
+# Python verification test bytecode
+__pycache__/
+*.pyc

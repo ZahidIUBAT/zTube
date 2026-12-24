@@ -1,0 +1,64 @@
+name: Inspect native Music player render
+on:
+  push:
+    paths:
+      - '.github/workflows/music-player-visual-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+  checks: write
+jobs:
+  render-review:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Find newest player render on this branch
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-ztube.yml/runs?branch=$GITHUB_REF_NAME&per_page=10" > "$RUNNER_TEMP/runs.json"
+          python3 - <<'PY'
+          import json, os, subprocess
+          runs=json.load(open(os.environ['RUNNER_TEMP']+'/runs.json'))['workflow_runs']
+          for run in runs:
+              data=json.loads(subprocess.check_output(['gh','api',f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{run['id']}/artifacts"]))
+              matches=[a for a in data['artifacts'] if a['name'].endswith('-music-player-visual-review') and not a['expired']]
+              if matches:
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as output:
+                      output.write(f"run={run['id']}\nsha={run['head_sha']}\nartifact={matches[0]['name']}\n")
+                  break
+          else: raise SystemExit('No native render available on this branch')
+          PY
+      - name: Retrieve synthetic render inside GitHub
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ steps.source.outputs.artifact }}
+          run-id: ${{ steps.source.outputs.run }}
+          github-token: ${{ github.token }}
+          path: render
+      - name: Publish bounded machine-readable visual evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_SHA: ${{ steps.source.outputs.sha }}
+          REVIEW_RUN: ${{ steps.source.outputs.run }}
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess
+          images=sorted(pathlib.Path('render').rglob('music-player-*.png'))
+          if not images: raise SystemExit('No player render found')
+          for image in images:
+              raw=image.read_bytes()
+              encoded=base64.b64encode(raw).decode()
+              if len(encoded)>60000: raise SystemExit('Render exceeds bounded check payload; use Actions artifact')
+              payload={'name':'Music player render review: '+image.stem,'head_sha':os.environ['REVIEW_SHA'],
+                       'status':'completed','conclusion':'success',
+                       'output':{'title':'Native synthetic render (not a device screenshot)',
+                                 'summary':f"Source run {os.environ['REVIEW_RUN']}. PNG SHA-256 `{hashlib.sha256(raw).hexdigest()}`. This check transports visual evidence; it does not assert visual correctness.",
+                                 'text':'PNG_BASE64\n'+encoded}}
+              path=pathlib.Path(os.environ['RUNNER_TEMP'])/'render-check.json';path.write_text(json.dumps(payload))
+              subprocess.run(['gh','api','--method','POST',f"repos/{os.environ['GITHUB_REPOSITORY']}/check-runs",'--input',str(path),'--silent'],check=True)
+          PY
