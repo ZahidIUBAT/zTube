@@ -12,6 +12,7 @@ v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-onl
 - Active countdown/end-of-song status in the Music footer.
 - Download footer shows queued/progress/retry text and a completed icon from existing DownloadItem state. Download management itself remains the existing zTube interface.
 - Expanded lyrics view, restore control and Back-to-playback-layout behaviour without playback commands. This is not word-level karaoke or a separate lyric provider.
+- Explicit opens now default unknown origin to regular video, separately from internal same-ID retries. Mini-player return checks actual presentation as well as stream identity. The playlist first-item shortcut preserves the returned group's own type rather than borrowing the outer card's origin.
 - Explicit per-item Music/regular-video provenance survives weak browse-group collection and both Video copy paths. Mixed Playlist next/previous is regression-covered; no title-based classification or new playback owner.
 - Timer content scrolls on constrained screens. No alarm, wake lock or persistent running schedule is added; process/engine lifetime limitations remain.
 
@@ -20,9 +21,11 @@ First feature source `cc7b63b`, run `51514614373`: 1446 mobile/shared tests, zer
 
 Entry-path follow-up source `e9b9216`, run `51521272953`: 1456 tests, zero failures/errors, one skipped; build, signing, inventory and runtime gates passed. All 27 local archive checks passed. Seven new tests include the real mixed Playlist next/previous path. No layout changes were made in this follow-up; prior synthetic renders are not new phone validation. See MUSIC-ENTRY-PATH-REVIEW.md for source-reviewed paths and explicit remaining gaps.
 
+Explicit-open follow-up source `a4440b2`, run `51524473943`: 1463 tests, zero failures/errors, one skipped; build, signing, inventory and runtime gates passed. All 28 local archive checks passed. Seven added native tests cover explicit-open/retry distinction, returned playlist group types and mini-player same-ID presentation routing. No layout change or new device validation in this follow-up.
+
 ## Still pending after this stage
 1. Device QA: video CC/language selection, Music/video transitions, audio focus/background/headset behaviour, actual timer expiry/fade, captions and signed-in actions. Automated tests cannot establish these results.
-2. Provenance through remaining nested navigation, first-playlist-item shortcuts, process restoration/downloads and explicit same-ID external opens. Weak-group/copy and mixed-queue handling is now covered, not all entry routes. Do not guess Music identity from titles.
+2. End-to-end QA for nested navigation, first-playlist-item shortcuts and explicit same-ID external opens; process restoration/download origin retention still unimplemented. Weak-group/copy, mixed queue, explicit-open resolution and mini-player return routing now have targeted coverage, not every Activity/network path. Do not guess Music identity from titles.
 3. Music-specific queue/repeat/download management layouts; real-device download-state feedback validation. Existing zTube action owners remain in use.
 4. Better real-artwork/metadata selection, without new provider promises or assumptions that video thumbnails are album artwork.
 5. New Metrolist-equivalent mini-player design, exact typography/motion/palette parity, accessibility and large-font/device matrix. Retired custom accessibility hooks must not be restored casually.

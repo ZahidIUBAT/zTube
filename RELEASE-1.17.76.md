@@ -28,4 +28,6 @@ Explicit PlaybackPresenter opens now resolve previously UNKNOWN origin to regula
 
 The Music playlist first-item shortcut now keeps the returned group's own explicit type instead of extracting a bare MediaItem. It does not assume that the outer Music card labels every returned item Music. Feed/navigation code and playback owners remain unchanged.
 
-Seven additional native-policy/return-route regressions plus an archive wiring check were added. Full CI pending; 28 local archive checks and runtime-surface audit pass. No device or end-to-end network validation claimed. RELEASE_HOLD remains.
+Seven additional native-policy/return-route regressions plus an archive wiring check were added. Source `a4440b2` / CI `51524473943`: 1463 tests, zero failures/errors, one skipped; build/signing/inventory/runtime gates pass. All 28 local archive checks pass. No device or end-to-end network validation claimed. RELEASE_HOLD remains.
+
+Latest held source archive SHA-256: `3f1c815b5cb065af6612653dd6b0d45d8aad04d5584a363396e82a047210748f`. Built APK SHA-256: `81156fc39a5db440b24b63e698569eaad4b972de66f82b0339b17ba690938602` (CI artifact, not a published release).
