@@ -9,3 +9,9 @@ First stage: supported advanced sleep behaviour and visible timer feedback.
 - Music timer content scrolls for constrained screens. Original video CC/lyrics boundary, feed/navigation, and excluded features remain unchanged.
 
 Added 11 advanced timer regressions alongside the existing timer tests. Validation pending full Android/common CI; release held. This is not completion of the entire Metrolist parity backlog, live device validation or PR merge.
+
+Second stage in this source: expanded Music lyrics with restore control and Back-to-layout before minimizing; active Music download status (queued, percentage, retry, completion glyph) wired to existing DownloadItem state and unchanged download actions. Added panel state regressions and native captures for expanded lyrics, timer status and download progress.
+
+Source `b206c6d` / CI `51515592934` passed 1447 tests, 0 failures/errors, 1 skipped; compiled/signed/inventory/runtime gates passed. Expanded-lyrics and active-timer synthetic captures were reviewed. Later source includes download-state improvements and needs its own full results. No phone fade/expiry/gesture behaviour is claimed as verified.
+
+Latest feature source `5faa353` / CI `51516901383`: 1449 tests, zero failures/errors, one skipped. Build/signing/inventory/runtime gates passed. Native download-progress capture from render workflow `51518043435` reviewed. RELEASE_HOLD remains; v1.17.75 is still the published baseline. See MUSIC-WORK-STATUS.md for remaining scope and unperformed device QA.
