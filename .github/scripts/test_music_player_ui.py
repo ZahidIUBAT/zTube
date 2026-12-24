@@ -33,6 +33,26 @@ class MusicPlayerUiTest(unittest.TestCase):
             self.assertNotIn(symbol,source)
         self.assertIn('host.action(action)',source)
         self.assertIn('removeCallbacks(tick)',source)
+    def test_normal_video_cc_uses_youtube_captions_not_lyrics(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        self.assertIn('mSubtitlesButton.setOnClickListener(v -> toggleCaptions());',source)
+        self.assertNotIn('mSubtitlesButton.setOnClickListener(v -> showLyricsSheet());',source)
+        start=source.index('mSubtitlesButton.setOnLongClickListener')
+        self.assertIn('showCaptionsSheet();',source[start:start+180])
+        start=source.index('private void toggleCaptions()')
+        end=source.index('private void applyCaptionFormat',start)
+        self.assertIn('applyCaptionFormat(FormatItem.SUBTITLE_NONE)',source[start:end])
+        self.assertIn('showCaptionsSheet();',source[start:end])
+        self.assertNotIn('showLyricsSheet()',source[start:end])
+
+    def test_lyrics_menu_and_entry_point_are_music_only(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        self.assertIn('if (mMusicPresentation && lyricsVideo != null && lyricsVideo.videoId != null)',source)
+        self.assertIn('private void showLyricsSheet(){if(!mMusicPresentation){showCaptionsSheet();return;}',source)
+        self.assertIn('case LYRICS: showLyricsSheet();',source)
+        panel=self.read('music/player/MusicPlayerPanel.java')
+        self.assertIn('if(action==Action.LYRICS&&host.embeddedLyrics())',panel)
+
     def test_track_origin_is_not_inferred_from_title(self):
         source=self.read('music/player/MusicPlayerPolicy.java')
         self.assertIn('TYPE_MUSIC',source)
