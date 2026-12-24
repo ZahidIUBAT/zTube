@@ -22,3 +22,10 @@ Video now snapshots explicit Music/regular-video provenance without retaining it
 Added seven deterministic regression tests for weak-group collection, both copy paths, mixed Music/video item transitions, same-ID regular context, reparenting and unknown/cleared context. These do not establish all nested entry routes or phone lifecycle behaviour.
 
 Entry-path follow-up source `e9b9216` / CI `51521272953` passed 1456 tests, zero failures/errors, one skipped, plus build/signing/inventory/runtime gates. All 27 local archive checks passed. Includes an actual mixed Playlist next/previous regression. Archive SHA-256: `97854ee7db240baa4d4c17497141cc82aa74f1ba6b36cc649da3facdac65b975`. See MUSIC-ENTRY-PATH-REVIEW.md for path-by-path findings, including still-unhandled same-ID external opens and nested playlist shortcuts. Publication remains held.
+
+### Explicit-open and mini-player boundary follow-up (held)
+Explicit PlaybackPresenter opens now resolve previously UNKNOWN origin to regular video; internal bare same-ID metadata/error retries retain their existing Music fallback. The direct-item action resolves before mini-player return interception. Mini-player return matching also compares the tapped context against the Activity's actual Music presentation, preventing same-ID ordinary cards from expanding an existing Music UI (and vice versa).
+
+The Music playlist first-item shortcut now keeps the returned group's own explicit type instead of extracting a bare MediaItem. It does not assume that the outer Music card labels every returned item Music. Feed/navigation code and playback owners remain unchanged.
+
+Seven additional native-policy/return-route regressions plus an archive wiring check were added. Full CI pending; 28 local archive checks and runtime-surface audit pass. No device or end-to-end network validation claimed. RELEASE_HOLD remains.
