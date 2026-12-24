@@ -40,3 +40,5 @@ Eight new native regressions cover V3/V2 compatibility, malformed tags, containe
 Cumulative audit correction: Music download lookup now includes completed audio and terminal failures, prefers an exact download card before active/done/failed fallback and reports Processing instead of Queued. Ordinary-video lookup remains unchanged. Three selection regressions and an archive wiring check added. Full results below when available.
 
 Audit also found that a resolved internal bare retry held Music only in policy memory. The policy now stamps that already-resolved same-item Music origin onto the retry item, so subsequent save/download/copy retains it. Explicit ordinary opens still resolve before binding and cannot use this fallback. Added a save-after-retry regression.
+
+Audit UI correction: the Music footer now uses compact native Sleep/countdown and Song/end labels instead of the long dialog status text. Added native narrow-width (320/360dp) line-width/ellipsis assertions and a stop-at-song-end capture. Dialog disclosure/status text is unchanged. No custom accessibility hooks restored.
