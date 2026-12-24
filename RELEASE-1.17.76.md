@@ -38,3 +38,5 @@ V3 Video serialization appends explicit presentation origin while continuing to 
 Eight new native regressions cover V3/V2 compatibility, malformed tags, container/reparenting behaviour and direct-download JSON/card reconstruction. Running schedules and local file access grants are not newly serialized. Full Android CI and cumulative audit pending; 28 local archive checks and runtime-surface audit pass.
 
 Cumulative audit correction: Music download lookup now includes completed audio and terminal failures, prefers an exact download card before active/done/failed fallback and reports Processing instead of Queued. Ordinary-video lookup remains unchanged. Three selection regressions and an archive wiring check added. Full results below when available.
+
+Audit also found that a resolved internal bare retry held Music only in policy memory. The policy now stamps that already-resolved same-item Music origin onto the retry item, so subsequent save/download/copy retains it. Explicit ordinary opens still resolve before binding and cannot use this fallback. Added a save-after-retry regression.
