@@ -14,6 +14,8 @@ v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-onl
 - Expanded lyrics view, restore control and Back-to-playback-layout behaviour without playback commands. This is not word-level karaoke or a separate lyric provider.
 - Explicit opens now default unknown origin to regular video, separately from internal same-ID retries. Mini-player return checks actual presentation as well as stream identity. The playlist first-item shortcut preserves the returned group's own type rather than borrowing the outer card's origin.
 - Explicit per-item Music/regular-video provenance survives weak browse-group collection and both Video copy paths. Mixed Playlist next/previous is regression-covered; no title-based classification or new playback owner.
+- V3 Video records preserve origin across saved-state reconstruction, while reading V2/legacy records conservatively. Direct downloads capture origin and restore it to cards; Downloads is a neutral container. Old/recovered/unclassified collection entries remain regular video.
+- Cumulative audit corrected completed-audio/failed-job lookup, save-after-bare-retry provenance and long timer-footer labels. See MUSIC-1.17.76-AUDIT.md.
 - Timer content scrolls on constrained screens. No alarm, wake lock or persistent running schedule is added; process/engine lifetime limitations remain.
 
 ## Validation
@@ -23,9 +25,12 @@ Entry-path follow-up source `e9b9216`, run `51521272953`: 1456 tests, zero failu
 
 Explicit-open follow-up source `a4440b2`, run `51524473943`: 1463 tests, zero failures/errors, one skipped; build, signing, inventory and runtime gates passed. All 28 local archive checks passed. Seven added native tests cover explicit-open/retry distinction, returned playlist group types and mini-player same-ID presentation routing. No layout change or new device validation in this follow-up.
 
+
+Restoration/cumulative-audit final source `a103a15`, run `51529457857`: **1476 tests, zero failures/errors, one skipped**; build, signature, inventory and runtime gates passed. All 29 local archive checks and 267 mobile XML parses passed. Render workflow `51530519662` supplied ten fresh synthetic fixtures, all visually reviewed (see audit for fixture limits). Foundation and independent recognition smoke workflows passed. Direct-download JSON/cards, V3/V2 compatibility, save-after-retry, Music audio/failure/exact-card lookup and compact footer fit now have targeted regressions. V3 is readable by the new app but not by older versions: downgrade/history compatibility needs release consideration. **Publication remains held.** Full findings: MUSIC-1.17.76-AUDIT.md.
+
 ## Still pending after this stage
 1. Device QA: video CC/language selection, Music/video transitions, audio focus/background/headset behaviour, actual timer expiry/fade, captions and signed-in actions. Automated tests cannot establish these results.
-2. End-to-end QA for nested navigation, first-playlist-item shortcuts and explicit same-ID external opens; process restoration/download origin retention still unimplemented. Weak-group/copy, mixed queue, explicit-open resolution and mini-player return routing now have targeted coverage, not every Activity/network path. Do not guess Music identity from titles.
+2. End-to-end QA for nested navigation, first-playlist-item shortcuts, same-ID external opens and process restoration/offline URI grants. V3 and direct-download origin retention is now implemented; unclassified collection-page origin remains conservative/unimplemented. Weak-group/copy, mixed queue, explicit-open resolution and mini-player return routing have targeted coverage, not every Activity/network path. Do not guess Music identity from titles.
 3. Music-specific queue/repeat/download management layouts; real-device download-state feedback validation. Existing zTube action owners remain in use.
 4. Better real-artwork/metadata selection, without new provider promises or assumptions that video thumbnails are album artwork.
 5. New Metrolist-equivalent mini-player design, exact typography/motion/palette parity, accessibility and large-font/device matrix. Retired custom accessibility hooks must not be restored casually.

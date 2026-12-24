@@ -42,3 +42,8 @@ Cumulative audit correction: Music download lookup now includes completed audio 
 Audit also found that a resolved internal bare retry held Music only in policy memory. The policy now stamps that already-resolved same-item Music origin onto the retry item, so subsequent save/download/copy retains it. Explicit ordinary opens still resolve before binding and cannot use this fallback. Added a save-after-retry regression.
 
 Audit UI correction: the Music footer now uses compact native Sleep/countdown and Song/end labels instead of the long dialog status text. Added native narrow-width (320/360dp) line-width/ellipsis assertions and a stop-at-song-end capture. Dialog disclosure/status text is unchanged. No custom accessibility hooks restored.
+
+### Final cumulative audit validation (still held)
+Source `a103a158fe77a8c067bb39954b96be795a126e43` / run `51529457857`: 1476 tests, zero failures/errors, one skipped. Build/signature/inventory/runtime gates passed; 29 local archive checks and all 267 mobile resource XML parses passed. Foundation `51529457842` and independent recognition smoke `51529457840` passed. Render transport `51530519662` supplied ten fresh synthetic fixtures, all reviewed; fixture/device limits and remaining findings are in MUSIC-1.17.76-AUDIT.md.
+
+Final source ZIP SHA-256 `db61f4334e18f1218f39af06f9f663721e5f50114894e3fa86ea72bdd7d0803f`; built CI APK SHA-256 `48781381a86807ae6673634dcba6d0e633572855b526fdb86c876a45decfae02`. RELEASE_HOLD remains: these are not published-release claims. In particular, V3 saved records cannot be read by older app versions; no downgrade migration, full offline-restoration/device QA or full Metrolist parity is claimed.
