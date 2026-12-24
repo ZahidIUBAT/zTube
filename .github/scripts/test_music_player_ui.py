@@ -23,7 +23,7 @@ class MusicPlayerUiTest(unittest.TestCase):
         base='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/'
         for path,sha in {
             'app/presenters/BrowsePresenter.java':'f707366da210973524c76115b4dd7dfb909ecb47330412b749a0f40cebd00d6a',
-            'app/models/data/Video.java':'6a78d219bc74216458d0d38da05fef798e531b179a6e7789450c37b9fccd40a2',
+            'app/models/data/Video.java':'36487485ede34ecd04f6d9042f297c8a4e798ab13dc03052d95e02cb0b845ffb',
         }.items():
             self.assertEqual(hashlib.sha256(self.z.read(base+path)).hexdigest(),sha)
 
@@ -70,6 +70,15 @@ class MusicPlayerUiTest(unittest.TestCase):
         returned=self.read('ui/playback/PlayingReturn.java')
         self.assertIn('player.isMusicPresentation()',returned)
         self.assertIn('tappedMusic != playingMusic',returned)
+
+    def test_music_download_lookup_includes_audio_and_failure_without_changing_video_lookup(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        self.assertIn('if (mMusicPresentation) return registry.findForMusicPlayback(video.videoId, video.downloadId);',source)
+        self.assertIn('registry.findDone(video.videoId, DownloadOption.KIND_VIDEO)',source)
+        picker=self.read('downloads/DownloadPicker.java')
+        self.assertEqual(picker.count('item.capturePlaybackOrigin(video);'),2)
+        bridge=self.read('downloads/DownloadsBridge.java')
+        self.assertIn('card.setPlaybackOrigin(',bridge)
 
     def test_existing_session_and_actions_are_reused(self):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
