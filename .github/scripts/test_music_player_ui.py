@@ -80,6 +80,21 @@ class MusicPlayerUiTest(unittest.TestCase):
         bridge=self.read('downloads/DownloadsBridge.java')
         self.assertIn('card.setPlaybackOrigin(',bridge)
 
+    def test_music_does_not_run_covered_watch_progress_loops(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        start=source.index('private void startProgressUpdates()')
+        end=source.index('private void stopProgressUpdates()',start)
+        self.assertIn('stopProgressUpdates();',source[start:end])
+        self.assertIn('mIsStopped || mMusicPresentation',source[start:end])
+        for method in ('onLineTick','onProgressTick'):
+            start=source.index('private void '+method+'()')
+            self.assertIn('mMusicPresentation',source[start:start+260])
+        start=source.index('private void syncMusicPresentation(')
+        end=source.index('private com.newtube.mobile.music.player.MusicPlayerPanel.State musicPlayerState()',start)
+        self.assertIn('startProgressUpdates();',source[start:end])
+        panel=self.read('music/player/MusicPlayerPanel.java')
+        self.assertIn('(state.playing || state.buffering) ? 250 : 1000',panel)
+
     def test_existing_session_and_actions_are_reused(self):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
         for symbol in ('syncMusicPresentation(item)','MusicPlayerPanel.Host','onRateTapped(R.id.action_thumbs_up)',
