@@ -5,6 +5,11 @@ This is the current summary. Older release/review documents retain chronological
 ## Published baseline
 v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-only, original Music feed/navigation and v71 cleanup are preserved. Last published release suite: 1434 tests, zero failures/errors, one skipped. PR remains open; this document does not authorize or report a merge.
 
+## v1.17.77 resource-lifecycle follow-up (release held)
+Based on the held v76 archive; supplied v76 build/source preserved. Covered watch-page progress loops no longer update behind Music; paused Music UI polls once per second rather than four times per second, with immediate action/resume rendering and unchanged playing/buffering cadence. Playback service/Chromium/network/security behaviour unchanged. Full comparison and limits: RESOURCE-LIFECYCLE-REVIEW.md.
+
+Source `6a869aa`, build `52514196293`: 1477 tests, zero failures/errors, one skipped; build/signing/inventory/runtime gates passed. 30 archive checks and all 267 mobile XML parses passed. Foundation and independent recognition smoke passed. No phone memory/CPU/battery or lifecycle measurement: do not claim measured RAM/battery savings. Publication remains held; PR open.
+
 ## v1.17.76 work (release held)
 - Advanced Music timer: finish-current-song after deadline, final-minute engine-gain fade, live dialog countdown and saved duration/options defaults.
 - Safe gain restoration on cancellation, replacement, expiry and engine detachment. Manual engine-volume changes relinquish timer ownership rather than overwriting the new volume. System volume is never modified.
