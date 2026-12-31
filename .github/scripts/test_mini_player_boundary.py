@@ -31,3 +31,14 @@ class MiniPlayerBoundaryTest(unittest.TestCase):
    for name in ('mobile_mini_player_overlay.xml','activity_mobile_browse.xml'):
     path='zTube/smarttubetv/src/stmobile/res/layout/'+name
     self.assertEqual(baseline.read(path),self.z.read(path))
+
+ def test_music_transition_is_separate_from_video_surface_morph(self):
+  path=BASE+'ui/playback/MusicMiniTransition.java'
+  if path not in self.z.namelist():self.skipTest('pre-full-width candidate')
+  source=self.read('ui/playback/MobilePlaybackActivity.java')
+  self.assertIn('if(mMusicPresentation){prepareMusicMiniTransition(null);return;}',source)
+  self.assertIn('applyMusicMiniTransition(f);return;',source)
+  self.assertIn('boolean videoEntry=animateFromPlayer&&!MiniPlayerBridge.isMusicPresentation();',self.read('ui/playback/MobileMiniPlayerController.java'))
+  for file in ('MusicMiniTransition.java','MusicMiniGeometry.java'):
+   s=self.read('ui/playback/'+file)
+   for forbidden in ('new ExoPlayer','new MediaSession','postDelayed','new Handler','new Timer','startActivity'):self.assertNotIn(forbidden,s)
