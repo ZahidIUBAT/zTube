@@ -9,3 +9,9 @@ Initial batch: selective NewTube v1.17.2 backports pinned to a262b710b780e89da5b
 - Upstream history/quality/progress tests included; local range-transport regressions extended. CI pending.
 
 Music UI follow-up underway. RELEASE_HOLD remains. No phone QA, stable release, full upstream sync or full Metrolist parity claim.
+
+Music UI batch: a dedicated adaptive-colour queue sheet shows Now playing and upcoming items, with move-up/down/remove controls for upcoming items only. Edits use existing Playlist identity-checked replacement; stale selection/mutation refreshes instead of acting on changed playback. Selecting the current item does not restart it. Original queue Video objects are passed to the existing presenter so provenance survives.
+
+Music repeat now opens a dedicated playback-behaviour sheet with honest existing-engine semantics: continue playback (including recommendations), repeat this song, or queue/playlist only. Existing advanced modes remain accessible without changing their stored meaning. No new repeat engine or invented repeat-all-queue semantics.
+
+Seven queue native tests/capture and archive ownership guards added. Phone touch/insets/large-font and Activity integration remain unverified. Mini-player redesign and Music download-management redesign remain pending.
