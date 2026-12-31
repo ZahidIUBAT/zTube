@@ -99,8 +99,10 @@ class MusicPlayerUiTest(unittest.TestCase):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
         for text in ('case REPEAT: showMusicRepeatSheet()', 'queue.replaceUpcoming(expected,current,upcoming)',
                      'item.fromQueue=true;mPresenter.onSuggestionItemClicked(item)',
-                     'PlayerConstants.PLAYBACK_MODE_ALL,PlayerConstants.PLAYBACK_MODE_ONE,PlayerConstants.PLAYBACK_MODE_LIST'):
+                     'new com.newtube.mobile.music.player.MusicRepeatView('):
             self.assertIn(text,source)
+        repeat=self.read('music/player/MusicRepeatView.java')
+        self.assertIn('PlayerConstants.PLAYBACK_MODE_ALL,PlayerConstants.PLAYBACK_MODE_ONE,PlayerConstants.PLAYBACK_MODE_LIST',repeat)
         queue=self.read('music/player/MusicQueueView.java')
         self.assertIn('if(!fresh()){stale();return;}',queue)
         self.assertIn('host.replace(snapshot,current,next)',queue)
@@ -124,7 +126,7 @@ class MusicPlayerUiTest(unittest.TestCase):
     def test_panel_owns_no_account_or_catalog(self):
         names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
         self.assertEqual({Path(n).name for n in names},
-                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java'})
+                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java','MusicRepeatView.java'})
         source='\n'.join(self.z.read(n).decode() for n in names)
         for symbol in ('accessToken','refreshToken','YouTubeServiceManager','OkHttpClient','MusicPlaybackService'):
             self.assertNotIn(symbol,source)
