@@ -109,10 +109,20 @@ class MusicPlayerUiTest(unittest.TestCase):
         for symbol in ('new ExoPlayer','MusicApi','setPlaybackMode','startActivity','MusicPlaybackService'):
             self.assertNotIn(symbol,queue)
 
+    def test_music_download_sheet_keeps_existing_action_owners_and_identity_guards(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        for symbol in ('DownloadRegistry.instance(this).find(item.id)==item', 'DownloadMenu.share(this,item)',
+                       'DownloadMenu.delete(this,item)', 'MobileDownloadService.retry(this,item)',
+                       'MobileDownloadService.cancel(this,item)', 'removeListener(listener)', 'addListener(listener)'):
+            self.assertIn(symbol,source)
+        view=self.read('music/player/MusicDownloadView.java')
+        for forbidden in ('DownloadRegistry','DownloadStorage','MobileDownloadService','OkHttpClient','startActivity'):
+            self.assertNotIn(forbidden,view)
+
     def test_existing_session_and_actions_are_reused(self):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
         for symbol in ('syncMusicPresentation(item)','MusicPlayerPanel.Host','onRateTapped(R.id.action_thumbs_up)',
-                       'case DOWNLOAD: onDownloadTapped()', 'case LYRICS: showLyricsSheet()',
+                       'case DOWNLOAD: showMusicDownloadSheet()', 'case LYRICS: showLyricsSheet()',
                        'case QUEUE: showMusicQueueSheet()',
                        'if (mMusicPresentation) return PlayerContainerLayout.SWIPE_NONE'):
             self.assertIn(symbol,source)
@@ -126,7 +136,7 @@ class MusicPlayerUiTest(unittest.TestCase):
     def test_panel_owns_no_account_or_catalog(self):
         names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
         self.assertEqual({Path(n).name for n in names},
-                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java','MusicRepeatView.java'})
+                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java','MusicRepeatView.java','MusicDownloadView.java'})
         source='\n'.join(self.z.read(n).decode() for n in names)
         for symbol in ('accessToken','refreshToken','YouTubeServiceManager','OkHttpClient','MusicPlaybackService'):
             self.assertNotIn(symbol,source)
