@@ -1,0 +1,83 @@
+--- held78/Browse
++++ mini79/Browse
+@@ -390,6 +390,8 @@
+         // the card for the whole activity-switch latency.
+         View.OnClickListener expand = v -> {
+             if (!mMiniClosing && MiniPlayerBridge.isActive()) { // not while a closed card leaves
++                int[] at=new int[2];mMiniPlayerBar.getLocationOnScreen(at);
++                MiniPlayerBridge.setMiniBounds(new android.graphics.Rect(at[0],at[1],at[0]+mMiniPlayerBar.getWidth(),at[1]+mMiniPlayerBar.getHeight()));
+                 MiniPlayerBridge.expand(this);
+             }
+         };
+@@ -401,6 +403,7 @@
+             if (player != null) {
+                 player.setPlayWhenReady(!player.getPlayWhenReady());
+                 updateMiniPlayPauseIcon(player);
++                com.newtube.mobile.ui.playback.MusicMiniCard.sync(mMiniPlayerBar,mMiniSwipe);
+             }
+         });
+ 
+@@ -513,6 +516,7 @@
+         mMiniPlayerBar.setTranslationX(0f);
+         mMiniPlayerBar.setVisibility(View.VISIBLE);
+         updateMiniPlayPauseIcon(player);
++        com.newtube.mobile.ui.playback.MusicMiniCard.sync(mMiniPlayerBar,mMiniSwipe);
+ 
+         Utils.removeCallbacks(mMiniPlayerTick);
+         Utils.postDelayed(mMiniPlayerTick, MINI_TICK_MS);
+@@ -595,6 +599,9 @@
+             final TextureView textureView = new TextureView(this);
+             textureView.setOpaque(false); // NEWTUBE(texture-opaque): see MobilePlaybackActivity
+             textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
++                /** #123: the session texture this view adopted; the playback activity owns it. */
++                private SurfaceTexture mAdopted;
++
+                 @Override
+                 public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
+                     SurfaceTexture session = MiniPlayerBridge.getSessionTexture();
+@@ -602,6 +609,7 @@
+                     if (session != null && texture != session) {
+                         textureView.setSurfaceTexture(session);
+                         texture.release(); // the view-created texture is never used
++                        mAdopted = session;
+                     }
+                 }
+ 
+@@ -613,8 +621,10 @@
+                 @Override
+                 public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
+                     // Never release the session texture - the playback activity owns it. Only a
+-                    // view-created texture that was never swapped out may die here.
+-                    return texture != MiniPlayerBridge.getSessionTexture();
++                    // view-created texture that was never swapped out may die here. #123: asking
++                    // the bridge alone is not enough - it answers null once the player took its
++                    // surface back (deactivate), and this view then released the player's texture.
++                    return texture != mAdopted && texture != MiniPlayerBridge.getSessionTexture();
+                 }
+ 
+                 @Override
+@@ -683,6 +693,7 @@
+         stopMiniSwipe();
+         mMiniPlayerBar.animate().cancel();
+         mMiniPlayerBar.setVisibility(View.GONE);
++        com.newtube.mobile.ui.playback.MusicMiniGeometry.hidden(mMiniPlayerBar);
+         unwatchMiniScreenOn();
+         setMiniKeepScreenOn(false); // no card, no video on this screen
+         mMiniPlayerBar.setAlpha(1f);
+@@ -761,6 +772,7 @@
+             mMiniProgress.setProgress((int) (player.getCurrentPosition() * 1000 / duration));
+         }
+         updateMiniPlayPauseIcon(player);
++        com.newtube.mobile.ui.playback.MusicMiniCard.sync(mMiniPlayerBar,mMiniSwipe);
+         updateMiniAudioArtwork();
+         MiniPlayerBridge.fitToVideo(mMiniPlayerFrame); // an autoplayed next video may have another shape
+         Utils.postDelayed(mMiniPlayerTick, MINI_TICK_MS);
+@@ -801,7 +813,7 @@
+     }
+ 
+     private void setMiniKeepScreenOn(boolean on) {
+-        if (on) {
++        if (on && !MiniPlayerBridge.isMusicPresentation()) {
+             getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+         } else {
+             getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);

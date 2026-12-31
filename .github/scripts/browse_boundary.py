@@ -14,4 +14,6 @@ def assert_browse_boundary(case, source):
         return
     diff = ''.join(difflib.unified_diff(baseline.decode().splitlines(True), source.decode().splitlines(True),
                                        fromfile='held78/Browse', tofile='mini79/Browse'))
-    case.assertEqual(diff, (ROOT / '.github/fixtures/browse-mini79.patch').read_text())
+    reviewed = [(ROOT / '.github/fixtures' / name).read_text()
+                for name in ('browse-mini79.patch', 'browse-mini80.patch')]
+    case.assertIn(diff, reviewed, 'Unreviewed Browse change outside the exact mini-player patches')
