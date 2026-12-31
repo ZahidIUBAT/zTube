@@ -1,5 +1,6 @@
 """Recovery guard: keep regular navigation unchanged while the Music replacement is withdrawn."""
 import hashlib
+from browse_boundary import assert_browse_boundary
 from pathlib import Path
 import unittest
 import xml.etree.ElementTree as ET
@@ -26,8 +27,7 @@ class MusicNavigationBoundaryTest(unittest.TestCase):
 
     def test_browse_shell_matches_recovery_except_removed_pip_hook(self):
         source = self.source('java/com/newtube/mobile/ui/browse/MobileBrowseActivity.java')
-        self.assertEqual(hashlib.sha256(source).hexdigest(),
-                         'ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f')
+        assert_browse_boundary(self,source)
 
     def test_standalone_music_components_are_disabled(self):
         manifest = ET.fromstring(self.source('AndroidManifest.xml'))

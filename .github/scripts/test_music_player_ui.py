@@ -1,5 +1,6 @@
 """Ensure the player-only adaptation cannot replace the existing Music feed."""
 import hashlib
+from browse_boundary import assert_browse_boundary
 from pathlib import Path
 import unittest
 import zipfile
@@ -16,9 +17,8 @@ class MusicPlayerUiTest(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):cls.z.close()
     def read(self,name):return self.z.read(PHONE+name).decode()
-    def test_browse_and_feed_navigation_remain_byte_identical_to_71(self):
-        self.assertEqual(hashlib.sha256(self.z.read(PHONE+'ui/browse/MobileBrowseActivity.java')).hexdigest(),
-                         'ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f')
+    def test_browse_unchanged_except_reviewed_mini_card_patch(self):
+        assert_browse_boundary(self,self.z.read(PHONE+'ui/browse/MobileBrowseActivity.java'))
     def test_feed_presenter_unchanged_and_video_provenance_reviewed(self):
         base='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/'
         for path,sha in {

@@ -1,0 +1,66 @@
+--- held78/Browse
++++ mini79/Browse
+@@ -401,6 +401,7 @@
+             if (player != null) {
+                 player.setPlayWhenReady(!player.getPlayWhenReady());
+                 updateMiniPlayPauseIcon(player);
++                com.newtube.mobile.ui.playback.MusicMiniCard.sync(mMiniPlayerBar,mMiniSwipe);
+             }
+         });
+ 
+@@ -513,6 +514,7 @@
+         mMiniPlayerBar.setTranslationX(0f);
+         mMiniPlayerBar.setVisibility(View.VISIBLE);
+         updateMiniPlayPauseIcon(player);
++        com.newtube.mobile.ui.playback.MusicMiniCard.sync(mMiniPlayerBar,mMiniSwipe);
+ 
+         Utils.removeCallbacks(mMiniPlayerTick);
+         Utils.postDelayed(mMiniPlayerTick, MINI_TICK_MS);
+@@ -595,6 +597,9 @@
+             final TextureView textureView = new TextureView(this);
+             textureView.setOpaque(false); // NEWTUBE(texture-opaque): see MobilePlaybackActivity
+             textureView.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
++                /** #123: the session texture this view adopted; the playback activity owns it. */
++                private SurfaceTexture mAdopted;
++
+                 @Override
+                 public void onSurfaceTextureAvailable(SurfaceTexture texture, int width, int height) {
+                     SurfaceTexture session = MiniPlayerBridge.getSessionTexture();
+@@ -602,6 +607,7 @@
+                     if (session != null && texture != session) {
+                         textureView.setSurfaceTexture(session);
+                         texture.release(); // the view-created texture is never used
++                        mAdopted = session;
+                     }
+                 }
+ 
+@@ -613,8 +619,10 @@
+                 @Override
+                 public boolean onSurfaceTextureDestroyed(SurfaceTexture texture) {
+                     // Never release the session texture - the playback activity owns it. Only a
+-                    // view-created texture that was never swapped out may die here.
+-                    return texture != MiniPlayerBridge.getSessionTexture();
++                    // view-created texture that was never swapped out may die here. #123: asking
++                    // the bridge alone is not enough - it answers null once the player took its
++                    // surface back (deactivate), and this view then released the player's texture.
++                    return texture != mAdopted && texture != MiniPlayerBridge.getSessionTexture();
+                 }
+ 
+                 @Override
+@@ -761,6 +769,7 @@
+             mMiniProgress.setProgress((int) (player.getCurrentPosition() * 1000 / duration));
+         }
+         updateMiniPlayPauseIcon(player);
++        com.newtube.mobile.ui.playback.MusicMiniCard.sync(mMiniPlayerBar,mMiniSwipe);
+         updateMiniAudioArtwork();
+         MiniPlayerBridge.fitToVideo(mMiniPlayerFrame); // an autoplayed next video may have another shape
+         Utils.postDelayed(mMiniPlayerTick, MINI_TICK_MS);
+@@ -801,7 +810,7 @@
+     }
+ 
+     private void setMiniKeepScreenOn(boolean on) {
+-        if (on) {
++        if (on && !MiniPlayerBridge.isMusicPresentation()) {
+             getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+         } else {
+             getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
