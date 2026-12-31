@@ -23,3 +23,10 @@ Follow-up transport audit also enforces learned totals on 416 and full-response 
 UI audit follow-up: bound queue viewport height to available sheet space (including short landscape); add constrained-height native layout regression. Track Music management sheets weakly and dismiss them on transition to normal-video presentation. New sheet replaces an older Music management sheet; download dismiss cleanup remains intact.
 
 Native visual review correction: first queue/repeat/download captures exposed platform-grey default button backgrounds. New controls now use Music tonal surfaces/ripples, rounded spacing and foreground/accent roles; current queue item uses the primary accent and disabled reorder buttons are dimmed. Requires fresh render review; earlier captures are not final-layout proof.
+
+## Final validation (still held)
+Source `59ec8b4778f54072fd11841877ae9e7106eb88a3` / build `53003317928`: **1513 tests, zero failures/errors, one skipped**. Build/signature/inventory/runtime gates passed. 32 local archive checks passed; all 267 mobile XML resources parsed; source CRC valid, no v77 source deletions, feed/navigation/manifest/module build files unchanged. Foundation `53003317946` and independent recognition smoke `53003317948` passed.
+
+Render transport `53005122207` supplied 13 final-build fixtures; targeted visual review covered queue, repeat, download management, landscape player and expanded lyrics. Native view fixtures do not establish Activity-sheet/inset or phone behaviour.
+
+Final source ZIP SHA-256 `62bdce15bbf0518b0bb607491767cd6eda88f169383f93092fa270d1122bd86f`; built CI APK SHA-256 `918a574c13f2c736ce145ebb4b10020d9bce4479ab85e29feb981c112f5b4aaf`. RELEASE_HOLD remains. See UPSTREAM-MUSIC-1.17.78-REVIEW.md for included/deferred upstream fixes, Music UI semantics and remaining risks. Mini-player redesign, coordinated surface fixes, V3 downgrade support and device QA are not completed.

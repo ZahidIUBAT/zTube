@@ -5,6 +5,15 @@ This is the current summary. Older release/review documents retain chronological
 ## Published baseline
 v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-only, original Music feed/navigation and v71 cleanup are preserved. Last published release suite: 1434 tests, zero failures/errors, one skipped. PR remains open; this document does not authorize or report a merge.
 
+## v1.17.78 upstream/Music management stage (release held)
+- Selective NewTube v1.17.2 quality-retry/history/remote-completion backports and adapted resumed-download validation. MIT attribution packaged; recovered-local history exclusion retained. Other upstream changes are not blanket imported.
+- Dedicated Music queue sheet: original owner/items, current/upcoming presentation, guarded move/remove, current/history protection and stale-action rejection. Short-landscape viewport constrained.
+- Dedicated Music playback-behaviour sheet: continue/repeat song/queue-or-playlist-only mapped to actual existing engine modes; other existing modes retained. No invented loop-queue semantics.
+- Dedicated Music existing-download management: adaptive controls, guarded existing share/retry/cancel/import/delete owners, confirmation for removal and listener cleanup. New downloads retain existing format picker.
+- All three views use Music tonal surfaces; management sheets dismiss when switching to regular video. No replacement engine/service/feed.
+
+Final source `59ec8b4`, build `53003317928`: **1513 tests, zero failures/errors, one skipped**, build/signature/inventory/runtime gates passed. All 32 local archive checks and 267 XML parses passed. Foundation and independent recognition smoke passed. Render `53005122207` transported 13 synthetic fixtures; queue/repeat/download management/landscape/expanded-lyrics fixtures visually reviewed. No phone QA or full Activity integration claim. Full details: UPSTREAM-MUSIC-1.17.78-REVIEW.md.
+
 ## v1.17.77 resource-lifecycle follow-up (release held)
 Based on the held v76 archive; supplied v76 build/source preserved. Covered watch-page progress loops no longer update behind Music; paused Music UI polls once per second rather than four times per second, with immediate action/resume rendering and unchanged playing/buffering cadence. Playback service/Chromium/network/security behaviour unchanged. Full comparison and limits: RESOURCE-LIFECYCLE-REVIEW.md.
 
@@ -36,7 +45,7 @@ Restoration/cumulative-audit final source `a103a15`, run `51529457857`: **1476 t
 ## Still pending after this stage
 1. Device QA: video CC/language selection, Music/video transitions, audio focus/background/headset behaviour, actual timer expiry/fade, captions and signed-in actions. Automated tests cannot establish these results.
 2. End-to-end QA for nested navigation, first-playlist-item shortcuts, same-ID external opens and process restoration/offline URI grants. V3 and direct-download origin retention is now implemented; unclassified collection-page origin remains conservative/unimplemented. Weak-group/copy, mixed queue, explicit-open resolution and mini-player return routing have targeted coverage, not every Activity/network path. Do not guess Music identity from titles.
-3. Music-specific queue/repeat/download management layouts; real-device download-state feedback validation. Existing zTube action owners remain in use.
+3. Device/integration validation and further refinement of the new v78 Music queue/repeat/existing-download management layouts. New-download format picker remains the existing zTube layout. Existing action owners remain in use.
 4. Better real-artwork/metadata selection, without new provider promises or assumptions that video thumbnails are album artwork.
 5. New Metrolist-equivalent mini-player design, exact typography/motion/palette parity, accessibility and large-font/device matrix. Retired custom accessibility hooks must not be restored casually.
 6. Lyrics: word-level data/animation, translation/romanization, richer editing/sharing and broader provider coverage. Existing conservative LRCLIB title/artist/duration matching and local LRC/plain-text cache are not universal coverage.
