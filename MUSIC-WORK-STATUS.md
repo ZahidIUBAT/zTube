@@ -5,6 +5,14 @@ This is the current summary. Older release/review documents retain chronological
 ## Published baseline
 v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-only, original Music feed/navigation and v71 cleanup are preserved. Last published release suite: 1434 tests, zero failures/errors, one skipped. PR remains open; this document does not authorize or report a merge.
 
+## v1.17.89 combined artwork/control/queue/timer pass (release held)
+- Implemented managed cache-only miniature artwork request during expanded load, matching mini-player Glide model/dimensions/transforms/decode options; no raw bitmap cache or new playback owner.
+- Native pressed-scale feedback across Music controls. Compact queue title/artist/artwork rows, one expandable editor, guarded native long-press upcoming-item reorder and visible-owner-only reconciliation. Existing identity/history/current/capacity guards preserved.
+- Dedicated Music timer sheet delegates existing session engine; duration wheels plus explicit selected-duration label, pending end-of-song selection, finish/fade/defaults/countdown/replace/cancel. Exact sheet/resumed ownership remains required.
+- Final source `a1c481b90c7d02e809ab631b33a1c45171ee63f7`, build `53115139435`: **1646 tests/zero failures/errors/one skipped**. Signing/inventory/runtime/foundation/recognition passed;46 Python checks,226Java/267XML, CRC/XML/diff passed.
+- Visual `53115944730`:47 exact-build digest-verified images; five freshly inspected/retained,42not freshly reviewed. Timer centre wheel values remain absent in synthetic rendering; explicit selected-duration label now readable at normal/2x text. Device wheel/drag/motion/cache timing/provider/audio/IME/insets remain unvalidated. No full-parity or phone acceptance claim.
+- Published75 unchanged; PR1 open. Held APK, exact identities, evidence and limits: RELEASE-1.17.89.md.
+
 ## v1.17.88 endpoint-distance header drag and release speed (partial redesign; release held)
 - Header samples captured sheet endpoint travel after gesture acceptance. With valid geometry, raw finger delta maps one-to-one to sheet-top movement rather than half-screen normalization. Safe measured fallback retained; existing header-only arbitration and distance/flick commit rules preserved.
 - Release speed reaches the existing animator. A 120–320ms distance/velocity policy and monotone cubic curve carry directed speed toward rest, capped against overshoot. Slow directed velocity varies continuously from rest; opposing/invalid velocity uses zero initial slope. No new spring/playback owner; other opening/button/video animation curves unchanged.

@@ -1,0 +1,15 @@
+{
+  "source": "a1c481b90c7d02e809ab631b33a1c45171ee63f7",
+  "build": 53115139435,
+  "visual": 53115944730,
+  "verified_images": 47,
+  "freshly_inspected": 5,
+  "other_images_not_freshly_reviewed": 42,
+  "files": {
+    "music-player-queue-large-text-actions.png": "215f7d0e836d82a3cf5454b1ae778305b5727a6a8f20a6ecbcb53da1e23c6d78",
+    "music-player-queue.png": "8fa8fca1f893fd2ae2b8ac2f3e3670e7282fd37951adbc7a0f3fbd6c1d8ae717",
+    "music-player-timer-large-text.png": "ed428d588c3b7cc9fdda47346a108497d891e7109e01c0936919c49a35cd9b0d",
+    "music-player-timer.png": "a24c62ed40ad660a1025ab028c6e7c0eea091bf42cc10b54f551c036b868981b",
+    "music-player-transport-pressed.png": "7ca0c8b88ce0387d1beeea9038816efda9008db1171119a6844b1c8955a06c5b"
+  }
+}
