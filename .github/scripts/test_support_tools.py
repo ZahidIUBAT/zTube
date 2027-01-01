@@ -46,6 +46,16 @@ class SupportToolsTest(unittest.TestCase):
         self.assertIn('suspendMorphCallbacks();',activity.split('protected void onPause()',1)[1].split('protected void onStop()',1)[0])
         opening=activity.split('private void startOpenMorph(',1)[1].split('private MusicMiniTransition',1)[0]
         self.assertEqual(opening.count('if (!isCurrentTransition(generation)) return;'),2)
+    def test_back_during_open_never_falls_through_to_finish(self):
+        source=self.source('ui/playback/MobilePlaybackActivity.java')
+        handler=source.split('private void handleBack()',1)[1].split('// ---------------------------------------------------------------------------------',1)[0]
+        block=handler.split('if (mPlayer != null && (mMorphStartPending',1)[1].split('if (mBackPreview || canMinimizeByBack())',1)[0]
+        self.assertIn('suspendMorphCallbacks();',block)
+        self.assertIn('minimizeByBack();',block)
+        self.assertIn('if (MiniPlayerBridge.isActive()) return;',block)
+        self.assertNotIn('onFinish',block)
+        self.assertNotIn('finish();',block)
+
     def test_host_entry_cannot_run_below_expanding_player(self):
         source=self.source('ui/playback/MobileMiniPlayerController.java')
         pause=source.split('public void onHostPause()',1)[1].split('public void onHostStop()',1)[0]

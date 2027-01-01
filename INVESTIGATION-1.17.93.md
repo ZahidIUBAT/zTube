@@ -12,7 +12,7 @@ The personal release uses `zTubePersonalBuild`. This disables `IN_APP_UPDATES`, 
 
 The candidate introduces a separate `MANUAL_RELEASE_CHECK` BuildConfig flag. Personal releases keep manual checks visible, without enabling the inherited automatic updater. F-Droid builds keep both entry points disabled. The existing dialog checks zTube releases; downloading still opens the system browser. This is not a newly implemented embedded APK downloader/installer.
 
-Local regression coverage checks the two independent flags and the Settings row wiring. All 64 local Python checks pass. This is source-level coverage, not Android compilation or phone validation.
+Local regression coverage checks the two independent flags and the Settings row wiring. All 65 local Python checks pass. This is source-level coverage, not Android compilation or phone validation.
 
 ## New report analysis
 
@@ -56,9 +56,13 @@ Further review found the detail-host entry callback was posted without cancellat
 
 The old comment attributing transform artifacts to a 1.5–3 second asynchronous GL release is not an established cause. AOSP TextureView detachment destroys its hardware layer and RenderProxy's detachSurfaceTexture uses runSync. No shared-surface replacement or forced release has been added.
 
+### Back during opening took the real-finish fallback
+
+`handleBack` only recognized an idle full-size player or predictive-back preview as minimizable. A Back press while the opening animator was running fell through to presenter `onFinish` and Activity `finish`, rather than minimizing the live session. A Back press before the posted open could also start a conflicting gesture. Candidate reverses an in-flight opening from its current geometry, invalidates an unpresented queued opening, and keeps an already-completed handoff single-shot. Predictive-back state is cleared on reset. Native tests exercise Back before the opening post and during an active opening animator without finishing playback.
+
 ## Validation in progress
 
-- Local Python guards: 64 passing; runtime surface audit: 235 Java / 268 XML.
+- Local Python guards: 65 passing; runtime surface audit: 235 Java / 268 XML.
 - Added Android regression cases for weak-group queue wrapping, mixed origins, provider autoplay versus explicit taps, all-version owner reorder flags, cancellation of queued opens, 100 cancelled openings, and interrupted animation end-action suppression.
 - Queued-open fixtures capture and explicitly execute the actual posted callbacks after invalidation; they do not rely on a detached View silently never running its posts.
 - First held Android CI run 53165842694 succeeded: 1700 tests / 0 failures / 0 errors / 1 skip, signing/inventory/runtime audit passed. A further held run is required for the host-entry corrections added after that run. Publication remains held until validation and final review complete.
