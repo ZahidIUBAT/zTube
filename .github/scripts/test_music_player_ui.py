@@ -136,6 +136,12 @@ class MusicPlayerUiTest(unittest.TestCase):
                      'if(released||!host.active())return false;', 'list.setAdapter(null)',
                      'list.setSelectionFromTop', 'public void release()'):
             self.assertIn(text,queue)
+        start=source.index('private void showMusicDownloadSheet()')
+        end=source.index('private void showMusicQueueSheet()',start)
+        download=source[start:end]
+        self.assertNotIn('setOnShowListener',download)
+        self.assertLess(download.index('showMusicManagementSheet(sheet)'),download.index('addListener(listener)'))
+        self.assertIn('if(!isCurrentMusicManagementSheet(sheet)||!musicDownloadStillCurrent(item))',download)
         self.assertNotIn('new ScrollView',queue)
         self.assertNotIn('postDelayed',queue)
 
