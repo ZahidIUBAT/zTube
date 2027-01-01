@@ -59,6 +59,34 @@ class SupportToolsTest(unittest.TestCase):
         self.assertLess(begin.index('MiniPlayerBridge.foldHostCard(null)'),begin.index('computeMorphTarget()'))
         self.assertIn('Rect exactEndpoint = MusicMiniGeometry.videoDestination(host)',source)
 
+    def test_player_window_rendering_contract_covers_all_background_paths(self):
+        source=self.source('ui/playback/MobilePlaybackActivity.java')
+        surface=self.source('ui/playback/PlayerWindowSurface.java')
+        self.assertIn('window.setFormat(PixelFormat.TRANSLUCENT)',surface)
+        self.assertIn('getOpacity() { return PixelFormat.TRANSLUCENT; }',surface)
+        self.assertNotIn('getDecorView().setBackgroundColor(',source)
+        self.assertNotIn('getDecorView().setBackground(',source)
+        self.assertIn('PlayerWindowSurface.install(getWindow(), backdrop, currentPlayerBackdropAlpha())',source)
+        alpha=source.split('private void setWindowBackdropAlpha(float alpha)',1)[1].split('private void applyMorphCorners',1)[0]
+        self.assertIn('PlayerWindowSurface.damage(getWindow())',alpha)
+        self.assertNotIn('PlayerWindowSurface.pin(',alpha)
+
+    def test_panel_rebuild_returns_transition_views_before_artwork_clear(self):
+        panel=self.source('music/player/MusicPlayerPanel.java').split('public void rebuild()',1)[1]
+        self.assertLess(panel.index('host.beforeRebuild()'),panel.index('images.clear(artwork)'))
+        source=self.source('ui/playback/MobilePlaybackActivity.java')
+        self.assertIn('public void beforeRebuild(){resetMorphForRebuild();}',source)
+        for signature in ['public void onConfigurationChanged(Configuration newConfig)', 'protected boolean onThemeChanged(int night)']:
+            body=source.split(signature,1)[1]
+            self.assertLess(body.index('resetMorphForRebuild()'),body.index('mMusicPlayerPanel.rebuild()'))
+
+    def test_artwork_request_completion_does_not_drop_moving_overlay(self):
+        source=self.source('ui/playback/MusicMiniTransition.java')
+        self.assertIn('refreshSharedArtwork();',source)
+        self.assertIn('shared.replace(next,current);preview.useArtwork(source)',source)
+        self.assertIn('source.getDrawable()!=expected',source)
+        self.assertNotIn('Bitmap.create',source)
+
     def test_back_during_open_never_falls_through_to_finish(self):
         source=self.source('ui/playback/MobilePlaybackActivity.java')
         handler=source.split('private void handleBack()',1)[1].split('// ---------------------------------------------------------------------------------',1)[0]
