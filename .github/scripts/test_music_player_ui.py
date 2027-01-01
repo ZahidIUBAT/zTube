@@ -37,8 +37,8 @@ class MusicPlayerUiTest(unittest.TestCase):
         source=self.read('music/player/MusicPlayerPanel.java')
         for symbol in ('controls.getMeasuredHeight()', 'getMeasuredHeight()-getPaddingTop()',
                        'MusicPlayerPolicy.splitFooter', 'requestGeneration=++artworkGeneration',
-                       'final String requestedId=state.id,requestedArtwork=state.artwork',
-                       'acceptArtworkColor(requestGeneration,requestedId,requestedArtwork',
+                       'final String requestedId=state.id,requestedArtwork=boundArtwork',
+                       'artworkListener(requestGeneration,requestedId,requestedArtwork',
                        'if(generation!=artworkGeneration)return;', 'lyricsGesture=bounds.contains'):
             self.assertIn(symbol,source)
         self.assertNotIn('acceptArtworkColor(state.id,state.artwork',source)
@@ -202,7 +202,7 @@ class MusicPlayerUiTest(unittest.TestCase):
     def test_panel_owns_no_account_or_catalog(self):
         names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
         self.assertEqual({Path(n).name for n in names},
-                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java','MusicRepeatView.java','MusicDownloadView.java','MusicCollapseHeader.java','MusicControlFeedback.java','MusicSleepView.java'})
+                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java','MusicRepeatView.java','MusicDownloadView.java','MusicCollapseHeader.java','MusicControlFeedback.java','MusicSleepView.java','MusicPalette.java','MusicArtworkFrame.java'})
         source='\n'.join(self.z.read(n).decode() for n in names)
         for symbol in ('accessToken','refreshToken','YouTubeServiceManager','OkHttpClient','MusicPlaybackService'):
             self.assertNotIn(symbol,source)
