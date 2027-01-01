@@ -2,13 +2,14 @@
 
 This is the current summary. Older release/review documents retain chronological validation history; their old held/pending statements are not the latest release status.
 
-## v1.17.91 follow-up candidate — validation in progress
-- User-requested live diagnostics and bottom Settings manual zTube GitHub release check implemented in held source. Explicit opt-in, bounded numeric/fixed-label app-only data, duration/manual stop, local report and TXT document export. No uploads or private media/account logging; jank does not prove pixel flicker.
+## Published release — v1.17.91
+- User-requested live diagnostics and bottom Settings manual zTube GitHub release check implemented and published. Explicit opt-in, bounded numeric/fixed-label app-only data, duration/manual stop, local report and TXT document export. No uploads or private media/account logging; jank does not prove pixel flicker.
 - Mini expansion now exposes its parent before shared-artwork geometry capture in the same frame callback; Music mini swipe-up expands using the existing route. Sideways dismissal/non-Music ownership preserved. New report/version/gesture regressions added.
-- Initial/second held builds compiled and signed; corrected SDK/JSON-mutation test fixtures, utility-sheet navigation/no-backup storage and pause-order guard. Recorder lifecycle/save/export/delete and swipe-up native regressions passed in second run; full pipeline publication-gated final validation pending. No91release verified yet. See RELEASE-1.17.91.md for capabilities and limits.
+- Initial/second held builds compiled and signed; corrected SDK/JSON-mutation test fixtures, utility-sheet navigation/no-backup storage and pause-order guard. Recorder lifecycle/save/export/delete and swipe-up native regressions passed in second run; final source `a5eadb6`, build `53140208276` passed **1677tests/zero failures/errors/one skipped** and published91stable/latest.53local guards/runtime233Java268XML/CRC/XML passed. APK digest matches public build identity and GitHub asset. See RELEASE-1.17.91.md for capabilities and limits.
+- No new phone/frame-pacing/flicker-free or freshly inspected visual claim. The requested exported live report is the next device evidence; broad parity/lyrics/provider/device backlog remains open. New manual updater is zTube-specific; the separate inherited automatic-update infrastructure is not migrated in this pass.
 - Older scope exclusion of artwork track swipes below is superseded by the explicit swipe work in90; it is historical, not a reason to remove the implementation. Word-level lyrics/translation, larger provider/device coverage, exact upstream parity and other listed backlog are not silently completed by this follow-up.
 
-## Published release — v1.17.90
+## Previous published release — v1.17.90
 - Published stable/latest on GitHub at https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.90 as explicitly requested. Prior latest75 is superseded. PR1 remains open; no merge performed.
 - Retained/sparse artwork models, bounded fallback/retry recovery with current-generation Glide listeners; cache-key options match mini/expanded requests. No global image-thread/cache expansion.
 - Reused glyphs/metadata, in-place palette updates, nonstationary-only progress interpolation, scoped artwork track swipes and layout-stable lyric highlighting. Removed Music buffering/helper/footer wording while preserving native accessibility labels and actionable errors. Existing normal-video/feed/playback owners retained.
