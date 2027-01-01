@@ -46,6 +46,16 @@ class SupportToolsTest(unittest.TestCase):
         self.assertIn('suspendMorphCallbacks();',activity.split('protected void onPause()',1)[1].split('protected void onStop()',1)[0])
         opening=activity.split('private void startOpenMorph(',1)[1].split('private MusicMiniTransition',1)[0]
         self.assertEqual(opening.count('if (!isCurrentTransition(generation)) return;'),2)
+    def test_endpoint_has_one_visible_owner_during_handoff(self):
+        source=self.source('ui/playback/MobilePlaybackActivity.java')
+        # v94: outgoing frozen endpoint must not remain above the ready host during reorder.
+        handoff=source.split('private void completeMiniHostHandoff(',1)[1].split('/** Channel navigation',1)[0]
+        self.assertLess(handoff.index('mContainer.setVisibility(View.INVISIBLE)'),handoff.index('showHost.run()'))
+        self.assertIn('!isCurrentTransition(generation)',handoff)
+        begin=source.split('private void beginMinimizeMorph()',1)[1].split('private void onDismissDragReleased',1)[0]
+        self.assertLess(begin.index('MiniPlayerBridge.foldHostCard(null)'),begin.index('computeMorphTarget()'))
+        self.assertIn('Rect exactEndpoint = MusicMiniGeometry.videoDestination(host)',source)
+
     def test_back_during_open_never_falls_through_to_finish(self):
         source=self.source('ui/playback/MobilePlaybackActivity.java')
         handler=source.split('private void handleBack()',1)[1].split('// ---------------------------------------------------------------------------------',1)[0]
