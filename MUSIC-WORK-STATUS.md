@@ -5,6 +5,12 @@ This is the current summary. Older release/review documents retain chronological
 ## Published baseline
 v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-only, original Music feed/navigation and v71 cleanup are preserved. Last published release suite: 1434 tests, zero failures/errors, one skipped. PR remains open; this document does not authorize or report a merge.
 
+## v1.17.82 Music UI visibility lifecycle stage (release held)
+- Existing panel update loop restarts after attach/visibility restoration, stays stopped while detached/ancestor-hidden/window-hidden/paused/released, and removes old callbacks before restart. Playing/buffering 250ms and paused 1000ms rates unchanged.
+- Hiding/detaching cancels the host collapse transition even after gesture release. No playback owner, Activity, feed/navigation, layout/resource or caption changes.
+- Source `1a771ca1c24d193d3bf96e3b2977e287bf89814b`, build `53081142278`: **1569 tests / zero failures/errors / one skipped**, signing/inventory/runtime/foundation/recognition passed. Five added synthetic native tests; 37 local guards, 224 Java/267 XML audit, CRC/XML pass. Fixtures explicitly model Android window visibility because Robolectric's attached window reported GONE; no real-device lifecycle/codec/task validation or fresh render inspection claimed.
+- Published v75 unchanged, PR open; no release. Exact artifact, identities and limitations: RELEASE-1.17.82.md. Full shared-artwork/shape/motion parity and earlier device-QA gaps remain open.
+
 ## v1.17.81 Music header gesture stage (release held)
 - Header-only downward drag and handle over the existing Music transition; chevron/lyrics-expand taps preserved. No artwork/body/lyrics/seek track-swipe handler, replacement playback owner or navigation/feed change.
 - Distance/flick commit, upward-reversal/short-drag return; cancellation and transition ownership cleanup on extra pointers, focus loss, Back, pause, configuration change, rebuild and release. Only this header's parent-interception claim is released.
