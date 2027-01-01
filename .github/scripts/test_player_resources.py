@@ -28,3 +28,7 @@ class PlayerResourcesTest(unittest.TestCase):
   s=self.read('ui/playback/MobilePlaybackActivity.java');pause=s.split('protected void onPause()',1)[1].split('protected void onStop()',1)[0];self.assertIn('stopProgressUpdates()',pause);self.assertIn('cancelAutoHide()',pause)
   resume=s.split('protected void onResume()',1)[1].split('private void clearBackdropForMorphStart()',1)[0];self.assertIn('startProgressUpdates()',resume)
   destroy=s.split('protected void onDestroy()',1)[1].split('private boolean mDismissDragActive',1)[0];self.assertIn('mCloseAnimator.cancel()',destroy);self.assertIn('resetMorph()',destroy);self.assertIn('LAYER_TYPE_NONE',destroy)
+
+ def test_hidden_auto_hide_cannot_be_rearmed_by_late_player_events(self):
+  s=self.read('ui/playback/MobilePlaybackActivity.java');arm=s.split('private void armAutoHide()',1)[1].split('private ',1)[0];self.assertIn('mIsResumed && !mIsStopped && !mMusicPresentation',arm)
+  tick=s.split('private void onAutoHideTick()',1)[1].split('private ',1)[0];self.assertIn('!mIsResumed || mMusicPresentation',tick)
