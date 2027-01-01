@@ -1,0 +1,68 @@
+{
+  "source": "8e2e8d7550e248bc0ba7b3a73c2a38f7c18e7311",
+  "build_run": 53085624381,
+  "transport_run": 53086318709,
+  "scope": "Synthetic native renders with fallback artwork; not phone screenshots or real playback evidence. 12 of 24 final fixtures freshly visually inspected.",
+  "fixtures": [
+    {
+      "file": "music-player-portrait.png",
+      "sha256": "03bb14028f0927a68791c61696ccf343c96118cd2d7142b9a1df47fb43b776e5",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-dark.png",
+      "sha256": "0fa080448832eb24c2d5c920c64d643486d55f6e64887c7b718f4451627f7df3",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-wide.png",
+      "sha256": "4ea48cd0ad8da500799541d6aaaf5fcdf73e00ea2baccff0b7925b7879f32170",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-wide-large-text.png",
+      "sha256": "73801283203cb85da816c9c78109f1af914b3d9721d545c8e6c4770aea6dc7e6",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-wide-large-text-transport.png",
+      "sha256": "73801283203cb85da816c9c78109f1af914b3d9721d545c8e6c4770aea6dc7e6",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-large-text.png",
+      "sha256": "254c4cc463bd535ec71ad12cd485dbbdc93be5a7832b388ef585324885d31e7b",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-large-text-transport.png",
+      "sha256": "a16e8e80e37251af4061ed43a5914e08331086362e1d73a84c4737410516ba69",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-compact-metadata.png",
+      "sha256": "d0dee11b20160874fe2cea903a605ef99f24c16e98cbae42add0467e3007690e",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-lyrics-player.png",
+      "sha256": "89c1639f25bfac80872556412c726b757e40fe34cf2a16f4ad8210babae8ccaa",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-lyrics-expanded.png",
+      "sha256": "19d0021de7555a52d69ac1b579ab0010043e5911da555f1249ee201a734c32a1",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-collapse-early.png",
+      "sha256": "0d1ad4b081c88b857f4c24a421cbbc2b0c78298e5773399e4e9336b3687bca99",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-collapse-middle.png",
+      "sha256": "2ec3a9b7f232e7d3647110e39268bdb27c984fb4ce0a3fef68c71c8709aa6532",
+      "freshly_inspected": true
+    }
+  ]
+}
