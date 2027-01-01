@@ -2,6 +2,12 @@
 
 This is the current summary. Older release/review documents retain chronological validation history; their old held/pending statements are not the latest release status.
 
+## v1.17.91 follow-up candidate — validation in progress
+- User-requested live diagnostics and bottom Settings manual zTube GitHub release check implemented in held source. Explicit opt-in, bounded numeric/fixed-label app-only data, duration/manual stop, local report and TXT document export. No uploads or private media/account logging; jank does not prove pixel flicker.
+- Mini expansion now exposes its parent before shared-artwork geometry capture in the same frame callback; Music mini swipe-up expands using the existing route. Sideways dismissal/non-Music ownership preserved. New report/version/gesture regressions added.
+- Source candidate `c76a7ab`, held validation run `53138477699` in progress; not a published release. Further utility-sheet navigation refinement under review. See RELEASE-1.17.91.md for capabilities and limits.
+- Older scope exclusion of artwork track swipes below is superseded by the explicit swipe work in90; it is historical, not a reason to remove the implementation. Word-level lyrics/translation, larger provider/device coverage, exact upstream parity and other listed backlog are not silently completed by this follow-up.
+
 ## Published release — v1.17.90
 - Published stable/latest on GitHub at https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.90 as explicitly requested. Prior latest75 is superseded. PR1 remains open; no merge performed.
 - Retained/sparse artwork models, bounded fallback/retry recovery with current-generation Glide listeners; cache-key options match mini/expanded requests. No global image-thread/cache expansion.
