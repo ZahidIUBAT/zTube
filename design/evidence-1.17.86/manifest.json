@@ -1,0 +1,40 @@
+{
+  "source_sha": "b068b1e04bdd3b882624bd4e0b591741be862bac",
+  "build_run": 53099709280,
+  "render_run": 53100347165,
+  "verified_image_count": 37,
+  "retained_and_freshly_inspected_count": 6,
+  "limits": "Synthetic native renders, not a phone or motion trace. Coloured drawable trajectory uses explicit visibility/attachment overrides. No integrated full-player trajectory, actual Glide thumbnail lifetime, window/inset/lifecycle or frame-pacing validation. Other 31 final images not freshly inspected.",
+  "images": [
+    {
+      "file": "music-player-shared-artwork-0.png",
+      "sha256": "804dca6fe5dabbf70d24d2bc406795df36610f9d1e53e33242c6dac341c0aec2",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-shared-artwork-1.png",
+      "sha256": "69919060ce8840ee60efc65a3e2e31a430303124c368f8399799b6ffa4bf842d",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-shared-artwork-2.png",
+      "sha256": "14be77383a75d28a066cfa76ef8f5456c02453cb23d75a8b2835ec8e291bf473",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-shared-artwork-3.png",
+      "sha256": "d0b310aadde681ad92625e88050c4844b909d9f505e7a45b75144e8eb8f0dd6c",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-shared-artwork-4.png",
+      "sha256": "a23fdc875675b1851368f3e70126bc4571419d321839c480256e4ffd2abd2500",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-portrait.png",
+      "sha256": "03bb14028f0927a68791c61696ccf343c96118cd2d7142b9a1df47fb43b776e5",
+      "freshly_inspected": true
+    }
+  ]
+}
