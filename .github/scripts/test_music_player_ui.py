@@ -119,6 +119,24 @@ class MusicPlayerUiTest(unittest.TestCase):
         for symbol in ('new ExoPlayer','MusicApi','setPlaybackMode','startActivity','MusicPlaybackService'):
             self.assertNotIn(symbol,queue)
 
+    def test_music_management_actions_and_recycled_queue_are_lifecycle_guarded(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        for text in ('private boolean isCurrentMusicManagementSheet',
+                     'mMusicManagementSheet.get()==sheet',
+                     'if(!isCurrentMusicManagementSheet(sheet))return;',
+                     'public boolean active(){return isCurrentMusicManagementSheet(sheet);}',
+                     'sheet.setOnDismissListener(d->content.release())',
+                     'sheet.setOnShowListener(d->{if(isCurrentMusicManagementSheet(sheet))'):
+            self.assertIn(text,source)
+        queue=self.read('music/player/MusicQueueView.java')
+        for text in ('new ListView(context)', 'convert instanceof QueueRow',
+                     'generation!=revision', 'snapshot.get(index)!=item',
+                     'if(released||!host.active())return false;', 'list.setAdapter(null)',
+                     'list.setSelectionFromTop', 'public void release()'):
+            self.assertIn(text,queue)
+        self.assertNotIn('new ScrollView',queue)
+        self.assertNotIn('postDelayed',queue)
+
     def test_music_download_sheet_keeps_existing_action_owners_and_identity_guards(self):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
         for symbol in ('DownloadRegistry.instance(this).find(item.id)==item', 'DownloadMenu.share(this,item)',
