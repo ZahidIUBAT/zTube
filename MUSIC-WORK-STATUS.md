@@ -2,8 +2,13 @@
 
 This is the current summary. Older release/review documents retain chronological validation history; their old held/pending statements are not the latest release status.
 
-## Published baseline
-v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-only, original Music feed/navigation and v71 cleanup are preserved. Last published release suite: 1434 tests, zero failures/errors, one skipped. PR remains open; this document does not authorize or report a merge.
+## Published release — v1.17.90
+- Published stable/latest on GitHub at https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.90 as explicitly requested. Prior latest75 is superseded. PR1 remains open; no merge performed.
+- Retained/sparse artwork models, bounded fallback/retry recovery with current-generation Glide listeners; cache-key options match mini/expanded requests. No global image-thread/cache expansion.
+- Reused glyphs/metadata, in-place palette updates, nonstationary-only progress interpolation, scoped artwork track swipes and layout-stable lyric highlighting. Removed Music buffering/helper/footer wording while preserving native accessibility labels and actionable errors. Existing normal-video/feed/playback owners retained.
+- Final source `6b8e9021ebe8e1ea008904d91af3f53dde421aad`, build `53124408508`: **1660 tests/zero failures/errors/one skipped**. Signing/inventory/runtime/foundation/recognition passed.49Python/runtime228Java267XML/CRC/XML/diff passed. Native pixel regression covers the cached-glyph rendering problem caught during visual review.
+- Final visual `53125124734`:47 exact-build digest-verified PNGs, all byte-identical to corrected candidate. Six freshly inspected/retained,41not freshly inspected. No measured phone jank/cache latency/network/IME/inset/audio-session acceptance. Timer wheel synthetic centre rendering remains limited, with explicit duration label. No full-parity claim.
+- Direct APK, matching asset digest, exact identities, upstream review and limits: RELEASE-1.17.90.md.
 
 ## v1.17.89 combined artwork/control/queue/timer pass (release held)
 - Implemented managed cache-only miniature artwork request during expanded load, matching mini-player Glide model/dimensions/transforms/decode options; no raw bitmap cache or new playback owner.
