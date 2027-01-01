@@ -33,6 +33,16 @@ class MusicPlayerUiTest(unittest.TestCase):
             self.assertNotIn(symbol,source)
         self.assertIn('host.action(action)',source)
         self.assertIn('removeCallbacks(tick)',source)
+    def test_responsive_player_and_immutable_artwork_callbacks(self):
+        source=self.read('music/player/MusicPlayerPanel.java')
+        for symbol in ('controls.getMeasuredHeight()', 'getMeasuredHeight()-getPaddingTop()',
+                       'MusicPlayerPolicy.splitFooter', 'requestGeneration=++artworkGeneration',
+                       'final String requestedId=state.id,requestedArtwork=state.artwork',
+                       'acceptArtworkColor(requestGeneration,requestedId,requestedArtwork',
+                       'if(generation!=artworkGeneration)return;', 'lyricsGesture=bounds.contains'):
+            self.assertIn(symbol,source)
+        self.assertNotIn('acceptArtworkColor(state.id,state.artwork',source)
+
     def test_normal_video_cc_uses_youtube_captions_not_lyrics(self):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
         self.assertIn('mSubtitlesButton.setOnClickListener(v -> toggleCaptions());',source)
