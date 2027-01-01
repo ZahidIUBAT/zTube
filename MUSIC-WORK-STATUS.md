@@ -11,6 +11,14 @@
 - Existing feed/navigation, playback owner, shared session texture, background playback, media quality, global caches and buffer policy are preserved.
 - Release identity and validation: [RELEASE-1.17.93.md](RELEASE-1.17.93.md). Source traces and aggregate diagnostics: [INVESTIGATION-1.17.93.md](INVESTIGATION-1.17.93.md).
 
+## Held candidate: v1.17.94
+
+- Addresses recorded mid-motion trails with an explicit alpha-capable window/background contract, scoped full-window morph damage, palette-safe alpha, Music artwork replacement/rebuild ownership, and outgoing/host endpoint retirement.
+- Final tested source: `f78942b2eaf7eb41663f0f40ff60de86193c48a0`; [successful build and signed APK artifact](https://github.com/ZahidIUBAT/zTube/actions/runs/53176913368).
+- 1,735 Android/shared tests: zero failures/errors, one skipped. 70 Python checks, signing/content inventory, runtime-surface and canonical-core checks passed.
+- Still held: reporting-phone compositor acceptance is not established. Earlier held 1.17.94 artifacts share the version; use this final run, not an older artifact.
+- Scope, fixes, audit evidence, hashes and remaining device checks: [AUDIT-1.17.94.md](AUDIT-1.17.94.md). Recording observations: [INVESTIGATION-1.17.94.md](INVESTIGATION-1.17.94.md).
+
 ## Open work and limits
 
 Automated tests and synthetic renders do not establish real-phone flicker elimination, reduced RAM/CPU peaks, full Metrolist parity or universal provider coverage. The user's recording tested audio first and video afterward, separately; it did not establish simultaneous audible playback.
