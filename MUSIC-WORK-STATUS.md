@@ -2,7 +2,16 @@
 
 This is the current summary. Older release/review documents retain chronological validation history; their old held/pending statements are not the latest release status.
 
-## Published release — v1.17.92
+## Published release — v1.17.93
+- Follow-up to the actual 1.17.92 report: audio first then video, Music becoming video, absent manual updater, ghosted/duplicated transition imagery. Private attachments stay local.
+- Corrected origin loss in the actual queue-renderer path after weak browse-group collection; provider-only next/metadata continuation carries Music context while explicit regular taps and mixed queues retain per-item presentation.
+- Transition generations/resumed ownership fence posted opens, frame folds and handoff reorders. Interrupted opening Back now minimizes rather than finishing playback; predictive-back state resets. Paused detail-host entries stop moving below the full player, stale entry posts are invalidated, interrupted Y offsets reset and expansion bounds include entry scale.
+- Live mini expansion reorders the existing owner in-task on all supported versions; this phone build opts out of the inherited system-PiP launch exception. No replacement player/service/texture or feed/navigation changes.
+- Fixed the missing bottom Settings manual update row in personal builds by separating its flag from inherited automatic updates. Settings → Support tools → Check zTube updates; APK download still opens in the browser. F-Droid keeps self-updates disabled. Install93directly once if92has no row.
+- Final source `240a133a8382ae8c6e93401b23cc7b91bd488e41`, pipeline `53168441426`: **1709 tests / zero failures/errors / one skipped**, signing/inventory/runtime gates passed; 65 local guards/CRC/XML/whitespace passed. Published stable/latest93; asset digest and baseline signer verified. PR1 remains open/unmerged.
+- Source-identified corrections and automated tests do not prove complete phone flicker elimination or fixed peak RAM/CPU. No forcedGC/cache flush/media-quality reduction/buffer-policy changes/background-playback shutdown. See RELEASE-1.17.93.md and INVESTIGATION-1.17.93.md. Broader parity/lyrics/provider/device backlog remains open.
+
+## Previous published release — v1.17.92
 - Device report clarified video and Music were tested separately during repeated player opens/closes; no overlapping-audio evidence. Original private attachments are not committed.
 - Corrected paused-window frame observer ownership and added capture-local window/vsync identity, bounded identity-based duplicate rejection (not duration matching), frame deadlines and ART allocation/free/GC counters.
 - Released application-scoped video-still request ownership on manual replacement/hide; stopped Music's covered video-still requests; bounded temporary transition snapshots; no-fetch/source-fenced Music mini transition artwork; pause/resume UI timer ownership and close/morph/hardware-layer teardown cleanup.
