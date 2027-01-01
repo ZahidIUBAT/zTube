@@ -1,0 +1,65 @@
+{
+  "source_sha": "3cb037b29c5ad62286fd57bb13dde3be29d9ae74",
+  "build_run": 53101638678,
+  "render_run": 53102392238,
+  "verified_image_count": 44,
+  "retained_and_freshly_inspected_count": 9,
+  "byte_identical_reverse_pairs": [
+    [
+      0,
+      6
+    ],
+    [
+      2,
+      5
+    ]
+  ],
+  "limits": "Synthetic native renders, not a phone or timed motion trace. Whole-sheet fixture uses actual MusicPlayerPanel with explicit native AttachInfo window visibility and coloured drawable. Activity fixture calls real transition methods without full playback/network/lifecycle setup; its artwork uses fallback fade. No phone gesture/frame-pacing/inset/Glide loading lifetime validation. Other 35 final images not freshly inspected.",
+  "images": [
+    {
+      "file": "music-player-whole-sheet-0.png",
+      "sha256": "a6619753cefc75b40482cd11689640b9f503fa4cdb3be45a39311249f4ff88db",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-1.png",
+      "sha256": "ac4cc5e9378d165ca788aa570a8c99a1fc7409b0f06d2acb571e32d8dc9e6ede",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-2.png",
+      "sha256": "4653412c89bef51cbe74ad3bc17029957dbe4e5ec3e8b791e73310b5a01337f2",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-3.png",
+      "sha256": "a429afb85c56b88bd19e2e2f21b4c68c2f8fed8c7c807b8b88704e55332cef78",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-4.png",
+      "sha256": "bb8c8f026bbb11ffa9345f5245f7e3334e617a9ed3a10bb5bead4383d19d18eb",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-5.png",
+      "sha256": "4653412c89bef51cbe74ad3bc17029957dbe4e5ec3e8b791e73310b5a01337f2",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-6.png",
+      "sha256": "a6619753cefc75b40482cd11689640b9f503fa4cdb3be45a39311249f4ff88db",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-collapse-early.png",
+      "sha256": "415456f7375635f6dd7af9bf43e490e121db6bc3f66ab847e05a21175665921a",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-collapse-middle.png",
+      "sha256": "65cfb711c9084d29f80f0525f59dcf1ec9d7d383a5cb87fe600193b22eed349f",
+      "freshly_inspected": true
+    }
+  ]
+}
