@@ -17,6 +17,44 @@ class SupportToolsTest(unittest.TestCase):
         text=self.source('ui/settings/SettingsPages.java')
         self.assertLess(text.index('versionLine(context), ABOUT'),text.index('R.string.manual_update_title'))
         self.assertIn('ManualReleaseCheck.show(page.requireActivity())',text)
+    def test_manual_update_not_hidden_by_personal_build_auto_update_flag(self):
+        gradle=self.z.read('zTube/smarttubetv/build.gradle').decode()
+        manual=next(line for line in gradle.splitlines() if 'buildConfigField "boolean", "MANUAL_RELEASE_CHECK"' in line)
+        self.assertIn("project.hasProperty('fdroid')",manual)
+        self.assertNotIn('zTubePersonalBuild',manual)
+        self.assertIn('? "false" : "true"',manual)
+        automatic=next(line for line in gradle.splitlines() if 'buildConfigField "boolean", "IN_APP_UPDATES"' in line)
+        self.assertIn('|| zTubePersonalBuild',automatic)
+        text=self.source('ui/settings/SettingsPages.java')
+        row=next(line for line in text.splitlines() if 'R.string.manual_update_title' in line)
+        self.assertIn('BuildConfig.MANUAL_RELEASE_CHECK',row)
+        self.assertNotIn('isInAppUpdatesDisabled',row)
+        self.assertIn('ManualReleaseCheck.show(page.requireActivity())',row)
+
+    def test_player_task_and_callback_ownership(self):
+        bridge=self.source('ui/playback/MiniPlayerBridge.java')
+        expand=bridge.split('public static void expand(Context context)',1)[1].split('/** Close from',1)[0]
+        self.assertNotIn('Build.VERSION',expand)
+        self.assertIn('if (isActive())',expand)
+        self.assertIn('Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_SINGLE_TOP',expand)
+        self.assertNotIn('Intent.FLAG_ACTIVITY_NEW_TASK',expand)
+        manager=self.z.read('zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/views/ViewManager.java').decode()
+        self.assertIn('(!playerTarget || sInTaskPlayerLaunchEnabled)',manager)
+        self.assertIn('ViewManager.setInTaskPlayerLaunchEnabled(true)',self.source('MobileMainApplication.java'))
+        activity=self.source('ui/playback/MobilePlaybackActivity.java')
+        self.assertIn('generation == mTransitionGeneration && mIsResumed',activity)
+        self.assertIn('suspendMorphCallbacks();',activity.split('protected void onPause()',1)[1].split('protected void onStop()',1)[0])
+        opening=activity.split('private void startOpenMorph(',1)[1].split('private MusicMiniTransition',1)[0]
+        self.assertEqual(opening.count('if (!isCurrentTransition(generation)) return;'),2)
+    def test_provider_autoplay_and_queue_origin_are_separate(self):
+        base='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/'
+        suggestions=self.z.read(base+'playback/controllers/SuggestionsController.java').decode()
+        self.assertIn('result = Video.fromAutoNext(getVideo())',suggestions)
+        loader=self.z.read(base+'playback/controllers/VideoLoaderController.java').decode()
+        self.assertIn('openVideoInt(Video.fromAutoNext(current))',loader)
+        video=self.z.read(base+'data/Video.java').decode()
+        self.assertIn('group.getType() == MediaGroup.TYPE_PLAYBACK_QUEUE',video)
+
     def test_opt_in_sampling_and_fixed_events(self):
         text=self.source('diagnostics/LiveCapture.java')
         self.assertIn('if(running||saving||minutes<0||minutes>30)return false',text)
