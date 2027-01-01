@@ -1,8 +1,15 @@
 # Music player — current status
 
-## Published: v1.17.93
+## Published: v1.17.96 (current)
 
-- Stable release: https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.93
+- [Latest release and signed ARM64 APK](https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.96), version 1.17.96 / 11796; app-source commit `36bc6f41dfff67ae434fe793881c696890072c3b`.
+- Includes the previously held v1.17.94/v1.17.95 changes and this round's stale lyric offset/delete/seek/selection protections. Published with explicit user authorization; physical-device acceptance remains open, not silently treated as passed.
+- [Successful signed build](https://github.com/ZahidIUBAT/zTube/actions/runs/53182627666): 1,785 Android/shared tests, zero failures/errors, one skipped; 77 local Python checks and runtime/canonical-copy checks passed.
+- [Release notes, hashes, artifacts and remaining limits](RELEASE-1.17.96.md). PR1 remains open/unmerged. Earlier sections below are historical candidate evidence.
+
+## Previous public baseline: v1.17.93
+
+- Previous stable release: https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.93
 - App source: `zTube-v1.17.93-Source.zip`, version 1.17.93 / 11793, release source commit `240a133a8382ae8c6e93401b23cc7b91bd488e41`.
 - Final Android pipeline `53168441426`: 1709 mobile/shared tests, zero failures/errors, one skipped. Signing, APK inventory and runtime audit passed.
 - Corrected Music origin loss during queue rendering and provider-generated next-track continuation; explicit regular-video selections and mixed queues keep their own presentation.

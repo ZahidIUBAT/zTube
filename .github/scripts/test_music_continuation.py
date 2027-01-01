@@ -55,3 +55,21 @@ class MusicContinuationTest(unittest.TestCase):
         self.assertIn('LrcParser.parse(value)', editor)
         self.assertIn('replaceIfUnchanged(activity,expected,updated)', editor)
         self.assertNotIn('search.search', editor)
+
+    def test_offset_and_delete_actions_do_not_overwrite_replaced_lyrics(self):
+        sheet = self.read('lyrics/LyricsSheet.java')
+        adjust = sheet.split('private void adjust(long delta)', 1)[1].split('private void cancelRequests()', 1)[0]
+        self.assertIn('replaceIfUnchanged(activity,entry,updated)', adjust)
+        self.assertNotIn('LyricsCache.put(', adjust)
+        delete = sheet.split('private void confirmDelete()', 1)[1].split('private void dismissDialogs()', 1)[0]
+        self.assertIn('final LyricsCache.Entry expected=entry', delete)
+        self.assertIn('removeIfUnchanged(activity,expected)', delete)
+        self.assertNotIn('LyricsCache.remove(activity,id)', delete)
+
+    def test_stale_lyric_rows_cannot_seek_or_start_selection(self):
+        sheet = self.read('lyrics/LyricsSheet.java')
+        for start, end in [('private void seekLine(int index)', 'private void reload()'),
+                           ('private void toggleSelection(int index)', 'private void updateSelectionControls()')]:
+            action = sheet.split(start, 1)[1].split(end, 1)[0]
+            self.assertIn('!cacheReady', action)
+            self.assertIn('revision!=LyricsCache.revision()', action)
