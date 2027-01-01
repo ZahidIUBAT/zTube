@@ -52,6 +52,7 @@ class SupportToolsTest(unittest.TestCase):
         handoff=source.split('private void completeMiniHostHandoff(',1)[1].split('/** Channel navigation',1)[0]
         self.assertLess(handoff.index('mContainer.setVisibility(View.INVISIBLE)'),handoff.index('showHost.run()'))
         self.assertIn('!isCurrentTransition(generation)',handoff)
+        self.assertIn('FrameGate.afterNextFrame(getWindow().getDecorView()',handoff)
         begin=source.split('private void beginMinimizeMorph()',1)[1].split('private void onDismissDragReleased',1)[0]
         self.assertLess(begin.index('MiniPlayerBridge.foldHostCard(null)'),begin.index('computeMorphTarget()'))
         self.assertIn('Rect exactEndpoint = MusicMiniGeometry.videoDestination(host)',source)
