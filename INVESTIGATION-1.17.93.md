@@ -12,7 +12,7 @@ The personal release uses `zTubePersonalBuild`. This disables `IN_APP_UPDATES`, 
 
 The candidate introduces a separate `MANUAL_RELEASE_CHECK` BuildConfig flag. Personal releases keep manual checks visible, without enabling the inherited automatic updater. F-Droid builds keep both entry points disabled. The existing dialog checks zTube releases; downloading still opens the system browser. This is not a newly implemented embedded APK downloader/installer.
 
-Local regression coverage checks the two independent flags and the Settings row wiring. All 63 local Python checks pass. This is source-level coverage, not Android compilation or phone validation.
+Local regression coverage checks the two independent flags and the Settings row wiring. All 64 local Python checks pass. This is source-level coverage, not Android compilation or phone validation.
 
 ## New report analysis
 
@@ -50,12 +50,18 @@ Posted opening callbacks and frame-gated expansion/folding callbacks were not un
 
 Mini expansion used the live owner's in-task reorder only below API 30; modern versions returned to ViewManager's app-context NEW_TASK player exception. Fresh phone player launches had the same exception left over from system-PiP task handling, although the current phone player no longer supports system PiP. Candidate reorders the active owner on all versions and opts this phone build into foreground-task player launching; legacy non-opt-in clients retain the previous behavior. This removes an affinity-based launch path that can select the wrong task. Actual Android window-stack behavior still needs device verification.
 
+### Paused mini host can animate below the expanding player
+
+Further review found the detail-host entry callback was posted without cancellation identity. `onHostPause` detached its texture but did not cancel its spatial entry animation, so the retained frozen card could keep moving underneath the translucent expanding player. In addition, `sync` reset X and scale but not the entry's Y translation. The candidate now invalidates pending host entries on pause/fold/close/new sync, stops entry/control animators on pause, and clears both axes on resync. Expansion bounds now include the actual entry scale instead of combining a transformed origin with an unscaled width/height. Added tests explicitly drain captured callbacks after pause and after a superseding sync.
+
+The old comment attributing transform artifacts to a 1.5–3 second asynchronous GL release is not an established cause. AOSP TextureView detachment destroys its hardware layer and RenderProxy's detachSurfaceTexture uses runSync. No shared-surface replacement or forced release has been added.
+
 ## Validation in progress
 
-- Local Python guards: 63 passing; runtime surface audit: 235 Java / 268 XML.
+- Local Python guards: 64 passing; runtime surface audit: 235 Java / 268 XML.
 - Added Android regression cases for weak-group queue wrapping, mixed origins, provider autoplay versus explicit taps, all-version owner reorder flags, cancellation of queued opens, 100 cancelled openings, and interrupted animation end-action suppression.
 - Queued-open fixtures capture and explicitly execute the actual posted callbacks after invalidation; they do not rely on a detached View silently never running its posts.
-- Android build/native regression run pending at this document revision. Publication remains held until it passes and final review completes.
+- First held Android CI run 53165842694 succeeded: 1700 tests / 0 failures / 0 errors / 1 skip, signing/inventory/runtime audit passed. A further held run is required for the host-entry corrections added after that run. Publication remains held until validation and final review complete.
 - No phone/GPU/compositor validation available here. Do not claim complete pixel-flicker elimination or fixed RAM/CPU peaks from local tests.
 
 Private diagnostics and screenshots remain local; none are included in the source archive or this repository. Only aggregate measurements are recorded here.

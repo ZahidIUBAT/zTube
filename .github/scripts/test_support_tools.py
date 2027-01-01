@@ -46,6 +46,15 @@ class SupportToolsTest(unittest.TestCase):
         self.assertIn('suspendMorphCallbacks();',activity.split('protected void onPause()',1)[1].split('protected void onStop()',1)[0])
         opening=activity.split('private void startOpenMorph(',1)[1].split('private MusicMiniTransition',1)[0]
         self.assertEqual(opening.count('if (!isCurrentTransition(generation)) return;'),2)
+    def test_host_entry_cannot_run_below_expanding_player(self):
+        source=self.source('ui/playback/MobileMiniPlayerController.java')
+        pause=source.split('public void onHostPause()',1)[1].split('public void onHostStop()',1)[0]
+        self.assertIn('++mEntryGeneration;',pause)
+        self.assertIn('mBar.animate().cancel()',pause)
+        self.assertIn('generation != mEntryGeneration',source)
+        self.assertIn('resetTransform(); // includes Y',source)
+        self.assertIn('mBar.getHeight() * Math.abs(mBar.getScaleY())',source)
+
     def test_provider_autoplay_and_queue_origin_are_separate(self):
         base='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/'
         suggestions=self.z.read(base+'playback/controllers/SuggestionsController.java').decode()
