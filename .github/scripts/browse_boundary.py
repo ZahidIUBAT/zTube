@@ -6,7 +6,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[2]
 PATH = 'zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/browse/MobileBrowseActivity.java'
 def assert_browse_boundary(case, source):
-    with zipfile.ZipFile(ROOT / 'zTube-v1.17.78-Source.zip') as archive:
+    with zipfile.ZipFile(ROOT / '.github/fixtures/baseline-1.17.78.zip') as archive:
         baseline = archive.read(PATH)
     case.assertEqual(hashlib.sha256(baseline).hexdigest(),
                      'ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f')

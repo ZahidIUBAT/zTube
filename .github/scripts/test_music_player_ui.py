@@ -149,7 +149,7 @@ class MusicPlayerUiTest(unittest.TestCase):
             self.assertIn(text,queue)
 
     def test_management_refinement_preserves_original_queue_owner_and_shared_sheet_presenter(self):
-        with zipfile.ZipFile(ROOT/'zTube-v1.17.83-Source.zip') as baseline:
+        with zipfile.ZipFile(ROOT/'.github/fixtures/baseline-1.17.83.zip') as baseline:
             path='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java'
             self.assertEqual(self.z.read(path),baseline.read(path))
             original=baseline.read(PHONE+'ui/playback/MobilePlaybackActivity.java').decode()
@@ -203,7 +203,7 @@ class MusicPlayerUiTest(unittest.TestCase):
         panel=self.read('music/player/MusicPlayerPanel.java')
         for text in ('learnedArtwork', 'artworkAttempts<3', 'artworkRetryAt', 'generation==artworkGeneration', 'MusicPlayerPolicy.artworkFallback', '.error(images.load(fallback)'):
             self.assertIn(text,panel)
-        with zipfile.ZipFile(ROOT/'zTube-v1.17.89-Source.zip') as old:
+        with zipfile.ZipFile(ROOT/'.github/fixtures/baseline-1.17.89.zip') as old:
             name=PHONE+'NewTubeGlideModule.java';self.assertEqual(self.z.read(name),old.read(name))
         policy=self.read('music/player/MusicPlayerPolicy.java');self.assertIn('[A-Za-z0-9_-]{11}',policy)
 

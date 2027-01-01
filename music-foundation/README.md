@@ -19,7 +19,7 @@ Run with JDK 11+:
 
 ## Android integration
 
-The canonical Java files above are copied byte-for-byte into `smarttubetv/src/stmobile/java/com/newtube/music/` inside the 1.17.69 source archive. `verify-android-copy.py` checks identity in CI. The native adapter in `com.newtube.mobile.music.catalog` implements bounded JSON conversion, fixed-origin read transport, existing-account header acquisition, native music pages, a separate music playback service/queue, and a music-first lyrics view. See [preview implementation and explicit limits](../RELEASE-1.17.69.md).
+The canonical Java files above are copied byte-for-byte into `smarttubetv/src/stmobile/java/com/newtube/music/` inside the current root-level application source archive. `verify-android-copy.py` checks identity in CI. The historical standalone catalog Activity and music playback service remain disabled; the active Music presentation uses the existing app playback owner. Keeping these contracts does not imply that a separate Music product is enabled. See [current status and limits](../MUSIC-WORK-STATUS.md).
 
 The pure-Java contracts are not live provider/authentication certification. The Android transport attempts existing selected-account OAuth only to the fixed music origin and refuses redirects; no refresh tokens/cookies are extracted or persisted. Full music library/write synchronization remains unfinished. No remote mutation API is exposed.
 

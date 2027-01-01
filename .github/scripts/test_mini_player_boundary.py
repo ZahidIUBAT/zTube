@@ -27,7 +27,7 @@ class MiniPlayerBoundaryTest(unittest.TestCase):
   self.assertIn('owner!=null&&owner.isMusicPresentation()',s)
   for action in ('mobile_mini_play_pause','mobile_mini_close','bar.performClick()'):self.assertIn(action,s)
  def test_normal_video_mini_layouts_are_unchanged(self):
-  with zipfile.ZipFile(ROOT/'zTube-v1.17.78-Source.zip') as baseline:
+  with zipfile.ZipFile(ROOT/'.github/fixtures/baseline-1.17.78.zip') as baseline:
    for name in ('mobile_mini_player_overlay.xml','activity_mobile_browse.xml'):
     path='zTube/smarttubetv/src/stmobile/res/layout/'+name
     self.assertEqual(baseline.read(path),self.z.read(path))

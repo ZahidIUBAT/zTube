@@ -1,0 +1,29 @@
+{
+  "baseline-1.17.78.zip": {
+    "source_archive": "zTube-v1.17.78-Source.zip",
+    "source_archive_sha256": "62bdce15bbf0518b0bb607491767cd6eda88f169383f93092fa270d1122bd86f",
+    "fixture_sha256": "01bd6984b5b9ea2d5133e80655beb78862b170b8468154c17c641669b8e465f9",
+    "entries": {
+      "zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/browse/MobileBrowseActivity.java": "ab135c5b426505dacecc517a678d42ecaf91804673dab1f80c9d0c61b223542f",
+      "zTube/smarttubetv/src/stmobile/res/layout/mobile_mini_player_overlay.xml": "da82871680036cd33c31eaa61cf5016e649bc93cb93e13b448d8d89c41d41727",
+      "zTube/smarttubetv/src/stmobile/res/layout/activity_mobile_browse.xml": "fa3140fb23163d7b26166bd3ea624de6e3167a2f643d728cec21a199df56be2a"
+    }
+  },
+  "baseline-1.17.83.zip": {
+    "source_archive": "zTube-v1.17.83-Source.zip",
+    "source_archive_sha256": "b286b2e01b659d842720f883e0e0599912639932543b0a47a9279f91a4c350dc",
+    "fixture_sha256": "c6c539f340bc59d7135a312828f3b9262f5b4cfdb9c9df73e0f0d20126dc85c6",
+    "entries": {
+      "zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java": "ca9ab8a4dd19fa4b105e3f4bb38f659a7c5ca9499cf281cb571bbff11445deba",
+      "zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/ui/playback/MobilePlaybackActivity.java": "2717c244f0e1764ef40213a9050cb0f3de8705f36546d6ce519061d6f244ae81"
+    }
+  },
+  "baseline-1.17.89.zip": {
+    "source_archive": "zTube-v1.17.89-Source.zip",
+    "source_archive_sha256": "25efae40082dfe7718fdb88be341e2f9c8c8d60d76f3e77a20e772d8cc9214cb",
+    "fixture_sha256": "0f266c3ad379eed7d311ef06ad9d45447cd0234be044b0472f179d09daf84a23",
+    "entries": {
+      "zTube/smarttubetv/src/stmobile/java/com/newtube/mobile/NewTubeGlideModule.java": "f3fb1f78e3928b640fef47f4fa894e69ec33175aada0cd59d7dfc49ac90b2a05"
+    }
+  }
+}
