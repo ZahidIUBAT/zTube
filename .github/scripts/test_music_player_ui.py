@@ -145,6 +145,18 @@ class MusicPlayerUiTest(unittest.TestCase):
         self.assertNotIn('new ScrollView',queue)
         self.assertNotIn('postDelayed',queue)
 
+    def test_management_refinement_preserves_original_queue_owner_and_shared_sheet_presenter(self):
+        with zipfile.ZipFile(ROOT/'zTube-v1.17.83-Source.zip') as baseline:
+            path='zTube/common/src/main/java/com/liskovsoft/smartyoutubetv2/common/app/models/data/Playlist.java'
+            self.assertEqual(self.z.read(path),baseline.read(path))
+            original=baseline.read(PHONE+'ui/playback/MobilePlaybackActivity.java').decode()
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        def presenter(text):
+            start=text.index('private void showPlayerSheet(BottomSheetDialog dialog)')
+            end=text.index('private static final int LANDSCAPE_SHEET_TOP_GAP_DP',start)
+            return text[start:end]
+        self.assertEqual(presenter(source),presenter(original))
+
     def test_music_download_sheet_keeps_existing_action_owners_and_identity_guards(self):
         source=self.read('ui/playback/MobilePlaybackActivity.java')
         for symbol in ('DownloadRegistry.instance(this).find(item.id)==item', 'DownloadMenu.share(this,item)',
