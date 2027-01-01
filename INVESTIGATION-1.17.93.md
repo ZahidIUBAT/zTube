@@ -1,10 +1,10 @@
-# 1.17.93 investigation — held validation candidate
+# 1.17.93 — phone-report investigation and corrections
 
 ## Scope and status
 
 Follow-up to the private 1.17.92 phone report: audio first, then video; unexpected Music-to-video presentation changes; missing manual updater; screenshots showing ghosted Music cards and multiple video images. These are separate findings, not evidence of simultaneous audible playback.
 
-The published 1.17.92 archive is unchanged. The 1.17.93 source archive contains a RELEASE_HOLD while Android validation runs. It includes the targeted source corrections below. Their source-level reproduction does not establish that every screenshot artifact is eliminated. No new phone acceptance has been run.
+The published 1.17.92 archive is unchanged. The final 1.17.93 source archive removes RELEASE_HOLD after held Android validation succeeded. It includes the targeted source corrections below. Their source-level reproduction does not establish that every screenshot artifact is eliminated. No new phone acceptance has been run.
 
 ## Confirmed updater cause and correction
 
@@ -60,12 +60,12 @@ The old comment attributing transform artifacts to a 1.5–3 second asynchronous
 
 `handleBack` only recognized an idle full-size player or predictive-back preview as minimizable. A Back press while the opening animator was running fell through to presenter `onFinish` and Activity `finish`, rather than minimizing the live session. A Back press before the posted open could also start a conflicting gesture. Candidate reverses an in-flight opening from its current geometry, invalidates an unpresented queued opening, and keeps an already-completed handoff single-shot. Predictive-back state is cleared on reset. Native tests exercise Back before the opening post and during an active opening animator without finishing playback.
 
-## Validation in progress
+## Validation
 
 - Local Python guards: 65 passing; runtime surface audit: 235 Java / 268 XML.
 - Added Android regression cases for weak-group queue wrapping, mixed origins, provider autoplay versus explicit taps, all-version owner reorder flags, cancellation of queued opens, 100 cancelled openings, and interrupted animation end-action suppression.
 - Queued-open fixtures capture and explicitly execute the actual posted callbacks after invalidation; they do not rely on a detached View silently never running its posts.
-- First held Android CI run 53165842694 succeeded: 1700 tests / 0 failures / 0 errors / 1 skip, signing/inventory/runtime audit passed. A further held run is required for the host-entry corrections added after that run. Publication remains held until validation and final review complete.
+- First held Android CI run 53165842694 succeeded: 1700 tests / 0 failures / 0 errors / 1 skip. Final held run 53167351680 on source 4256ac678855674520d6811cac6b44789d7dfea7 succeeded: 1709 tests / 0 failures / 0 errors / 1 skip, including host-entry and Back-interruption tests. Signing/inventory/runtime audit passed. Intermediate held runs 53167033229 and 53167168117 were cancelled before publication to include the later review findings. Stable latest remained 1.17.92 throughout held validation. Publication-only rebuild is pending at this revision.
 - No phone/GPU/compositor validation available here. Do not claim complete pixel-flicker elimination or fixed RAM/CPU peaks from local tests.
 
 Private diagnostics and screenshots remain local; none are included in the source archive or this repository. Only aggregate measurements are recorded here.
