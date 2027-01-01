@@ -5,6 +5,13 @@ This is the current summary. Older release/review documents retain chronological
 ## Published baseline
 v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-only, original Music feed/navigation and v71 cleanup are preserved. Last published release suite: 1434 tests, zero failures/errors, one skipped. PR remains open; this document does not authorize or report a merge.
 
+## v1.17.81 Music header gesture stage (release held)
+- Header-only downward drag and handle over the existing Music transition; chevron/lyrics-expand taps preserved. No artwork/body/lyrics/seek track-swipe handler, replacement playback owner or navigation/feed change.
+- Distance/flick commit, upward-reversal/short-drag return; cancellation and transition ownership cleanup on extra pointers, focus loss, Back, pause, configuration change, rebuild and release. Only this header's parent-interception claim is released.
+- Intermediate native review caught overlapping expanded/mini controls; final staged fade phases separate those rows. This remains a slide/fade, not shared-shape/artwork or exact Metrolist motion parity.
+
+Source `d0502224d04aaa7e727fb9bf910a08804780a1b0`, build `53070757817`: **1564 tests / zero failures/errors / one skipped**; signing, inventory, runtime, foundation and recognition passed. 37 local guards, 224 Java/267 XML runtime audit, CRC/XML pass. Render `53071526025`: 19 fixtures verified from that build; five portrait/header/early/late/lyrics/endpoint views freshly inspected (portrait includes header). Native method/dispatch tests are not real-phone gesture/lifecycle/task/codec or animation-timing validation. Published v75 unchanged, PR open. Exact artifact, identities and limits: RELEASE-1.17.81.md.
+
 ## v1.17.80 full-width Music mini-bar stage (release held)
 - Full-width 72dp Music mini-bar: adaptive surface, artwork/title/artist, native-labelled Play/Pause and Close icons, progress, original expand/close/swipe owners.
 - Shared geometry derives the Music endpoint from actual host dimensions, safe padding and actual nav anchor. Original normal-video layout restored on presentation changes. Transient content padding prevents obstruction and is removed when the bar hides; no feed/provider/tab routing replacement.
@@ -61,7 +68,7 @@ Restoration/cumulative-audit final source `a103a15`, run `51529457857`: **1476 t
 2. End-to-end QA for nested navigation, first-playlist-item shortcuts, same-ID external opens and process restoration/offline URI grants. V3 and direct-download origin retention is now implemented; unclassified collection-page origin remains conservative/unimplemented. Weak-group/copy, mixed queue, explicit-open resolution and mini-player return routing have targeted coverage, not every Activity/network path. Do not guess Music identity from titles.
 3. Device/integration validation and further refinement of the new v78 Music queue/repeat/existing-download management layouts. New-download format picker remains the existing zTube layout. Existing action owners remain in use.
 4. Better real-artwork/metadata selection, without new provider promises or assumptions that video thumbnails are album artwork.
-5. Device/integration hardening of the v80 full-width mini-bar and coordinated slide/fade; exact Metrolist typography/motion/palette and shared-shape parity, accessibility and large-font/device matrix. Expanded Music drag-to-collapse was not added in v80. Retired custom accessibility hooks must not be restored casually.
+5. Device/integration hardening of the v80 full-width mini-bar and coordinated slide/fade; exact Metrolist typography/motion/palette and shared-shape parity, accessibility and large-font/device matrix. v81 adds header-only Music drag-to-collapse; shared-artwork/shape motion and broader physics parity remain incomplete. Retired custom accessibility hooks must not be restored casually.
 6. Lyrics: word-level data/animation, translation/romanization, richer editing/sharing and broader provider coverage. Existing conservative LRCLIB title/artist/duration matching and local LRC/plain-text cache are not universal coverage.
 7. Longer timer range, if desired; current range remains 1–120 minutes.
 8. PR review/merge as a separate explicit operation.
