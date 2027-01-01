@@ -13,3 +13,11 @@ The user reports multiple images behind the player during minimize/maximize afte
 Native tests added for outgoing-copy retirement before reorder; stale/paused ready rejection; folding a frozen host after interrupted expansion and Back reversal; exact video endpoint under safe insets, paused Music layout and RTL. Source/fixture checks continue to use the minimal historical baselines from repository cleanup. These tests verify ownership and geometry policies, not the actual phone compositor or complete flicker elimination.
 
 Candidate is held from publication until Android build/regression validation and review complete. Current stable release remains v1.17.93. Private attachments are not copied into the repository or source archive.
+
+## Validation of the held candidate
+
+- Source commit: `0dff3966ed45e34263a884a889a2badb1c31d7c5`.
+- CI run: https://github.com/ZahidIUBAT/zTube/actions/runs/53171501195 — successful signed ARM64 build, signing identity/content checks and runtime audit.
+- Mobile/shared native regression report: 1,719 tests, zero failures, zero errors, one skipped. This includes the new handoff, interrupted transition, geometry and stop-time retirement coverage.
+- Local Python support suite: 67 passing tests.
+- Candidate remains held (signed APK is a workflow artifact); latest public release remains 1.17.93. Automated native tests do not establish that an OEM compositor displays no residual frames on a physical phone. The frame gate retains its bounded fallback and can still produce a brief blank interval when paused-window draws are suppressed.
