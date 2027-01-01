@@ -199,6 +199,28 @@ class MusicPlayerUiTest(unittest.TestCase):
         self.assertIn('sheet.setOnDismissListener(d->content.release())',timer)
         self.assertNotIn('MaterialAlertDialogBuilder',timer)
 
+    def test_music_artwork_recovery_has_bounded_attempts_and_no_global_network_changes(self):
+        panel=self.read('music/player/MusicPlayerPanel.java')
+        for text in ('learnedArtwork', 'artworkAttempts<3', 'artworkRetryAt', 'generation==artworkGeneration', 'MusicPlayerPolicy.artworkFallback', '.error(images.load(fallback)'):
+            self.assertIn(text,panel)
+        with zipfile.ZipFile(ROOT/'zTube-v1.17.89-Source.zip') as old:
+            name=PHONE+'NewTubeGlideModule.java';self.assertEqual(self.z.read(name),old.read(name))
+        policy=self.read('music/player/MusicPlayerPolicy.java');self.assertIn('[A-Za-z0-9_-]{11}',policy)
+
+    def test_music_palette_and_progress_do_not_rebuild_for_each_render(self):
+        panel=self.read('music/player/MusicPlayerPanel.java')
+        color=panel.split('void acceptArtworkColor(String',1)[1].split('public boolean collapseExpandedLyrics',1)[0]
+        self.assertIn('MusicPalette.apply(this,before,after)',color);self.assertNotIn('rebuild()',color);self.assertNotIn('post(resize)',color)
+        self.assertIn('glyphs.get(button)',panel);self.assertIn('stopProgressMotion()',panel)
+        self.assertNotIn('R.string.music_player_buffering',panel)
+
+    def test_music_track_swipe_is_scoped_and_stale_safe(self):
+        swipe=self.read('music/player/MusicArtworkFrame.java')
+        for text in ('Objects.equals(track,host.track())', 'host.active()', 'ACTION_CANCEL', 'getPointerCount()!=1', 'onWindowFocusChanged', 'requestDisallowInterceptTouchEvent'):
+            self.assertIn(text,swipe)
+        self.assertNotIn('new ExoPlayer',swipe)
+        panel=self.read('music/player/MusicPlayerPanel.java');self.assertIn('!released&&resumed&&!lyricsMode',panel)
+
     def test_panel_owns_no_account_or_catalog(self):
         names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
         self.assertEqual({Path(n).name for n in names},
