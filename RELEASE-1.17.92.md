@@ -1,4 +1,4 @@
-# 1.17.92 — Repeated player open/close resource follow-up (held candidate)
+# 1.17.92 — Repeated player open/close resource follow-up (final publication candidate)
 
 User-reported device capture: repeated player opens/closes, testing video and Music separately. The six-minute v91 report showed high process CPU/Java/PSS growth and nearly paired frame observations. It did not prove a leak, overlapping audio, or the exact source of the peak. Original user attachments are not committed or uploaded.
 
@@ -12,7 +12,7 @@ User-reported device capture: repeated player opens/closes, testing video and Mu
 
 ## Validation and release status
 - Local59 Python ownership/archive guards passed; runtime audit235Java/268XML passed. Native tests added for timestamp identity/unknown timestamps/bounded history, report attribution and duplicate accounting, lifecycle attach/pause/resume/destroy/stop removal, bounded repeated snapshots, Glide ownership release and no-fetch transient mini artwork.
-- Android compilation/native/shared regression pipeline pending. RELEASE_HOLD prevents publication of this candidate.
+- Held candidate `e963297`, run53160824395 compiled/signed and passed1688tests/zero failures/errors/one skipped; public latest remained91. Final candidate additionally tests200pause/resume observer cycles and rejects late inactive callbacks, adds a full-length bounded v2 report test and paused UI/Music still guards. Borrowed preview art now validates the source drawable/attachment at draw time before using a Glide-owned bitmap. Publication hold removed for the final pipeline; no new release verified yet.
 
 ## Deliberate limits
 These are source-identified cleanup/allocation corrections, not a measured elimination of the user's1GiB peak or sustained CPU. No device profiler/heap dump was available. No blind global cache clearing, forced GC, lower media quality, speculative engine-buffer/rebuffer-policy changes, or stopping background playback. Existing preload/media buffer policy may also contribute to memory use; changing it without evidence could introduce stalls. Updated diagnostics is intended to separate allocation/collection from retained growth on the next phone test. Broader parity/updater/lyrics/device backlog is unchanged. No phone flicker-free, universal callback deduplication, FPS or full Metrolist parity claim. PR1 remains open; no merge requested.

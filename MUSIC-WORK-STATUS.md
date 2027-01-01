@@ -2,6 +2,13 @@
 
 This is the current summary. Older release/review documents retain chronological validation history; their old held/pending statements are not the latest release status.
 
+## v1.17.92 resource/lifecycle follow-up — final validation pending
+- Device report clarified video and Music were tested separately during repeated player opens/closes; no overlapping-audio evidence. Original private attachments are not committed.
+- Corrected paused-window frame observer ownership and added capture-local window/vsync identity, bounded identity-based duplicate rejection (not duration matching), frame deadlines and ART allocation/free/GC counters.
+- Released application-scoped video-still request ownership on manual replacement/hide; stopped Music's covered video-still requests; bounded temporary transition snapshots; no-fetch/source-fenced Music mini transition artwork; pause/resume UI timer ownership and close/morph/hardware-layer teardown cleanup.
+- Held candidate `e963297`, run53160824395 passed1688tests/zero failures/errors/one skipped. Local59guards/runtime235Java268XML/CRC/XML passed. Strengthened200-cycle/late-callback/borrowed-resource/full-report tests included in final publication-gated candidate, not yet verified/published.
+- No measured elimination of phone peak RAM/CPU or flicker claimed; no forcedGC/cache flush, media-quality reduction, buffering-policy replacement or background-playback shutdown. See RELEASE-1.17.92.md. Broader backlog remains open.
+
 ## Published release — v1.17.91
 - User-requested live diagnostics and bottom Settings manual zTube GitHub release check implemented and published. Explicit opt-in, bounded numeric/fixed-label app-only data, duration/manual stop, local report and TXT document export. No uploads or private media/account logging; jank does not prove pixel flicker.
 - Mini expansion now exposes its parent before shared-artwork geometry capture in the same frame callback; Music mini swipe-up expands using the existing route. Sideways dismissal/non-Music ownership preserved. New report/version/gesture regressions added.
