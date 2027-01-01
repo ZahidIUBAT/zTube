@@ -1,0 +1,35 @@
+{
+  "source_sha": "fc2bbb398ea47cd06d5cbfa464fca9a0587fc18d",
+  "build_run": 53092877453,
+  "render_run": 53093504721,
+  "verified_image_count": 32,
+  "retained_and_freshly_inspected_count": 5,
+  "limits": "Synthetic native renders only. Empty/error captures exercise LyricsSheet in isolation, not actual phone or embedded constrained viewport. Options capture is sheet content, not window/inset/IME integration. No motion or phone validation; other 27 final images not freshly inspected.",
+  "images": [
+    {
+      "file": "music-player-lyrics-empty.png",
+      "sha256": "bb02307ba8f0765cfbca6f74b50306f02b607f4badce8750f63406318506b2e6",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-lyrics-error.png",
+      "sha256": "b95fb0f1918f453cd2479b1a8d38d7e7f8046b4705ee1f3469b24f80d6e0c93d",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-lyrics-options.png",
+      "sha256": "dca1cd58ddd7b96d6b0f810a3ad1005937d32b9f70b9ad3055eb28587a8c6d9f",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-lyrics-player.png",
+      "sha256": "03556eb17c6051cd90d6424108882611db3b022ea6610e9b9474b2d936421446",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-download-management.png",
+      "sha256": "43cde8cbbb13c1b1caa35d3c61423a77404b24fa1509a15279298a761a854818",
+      "freshly_inspected": true
+    }
+  ]
+}

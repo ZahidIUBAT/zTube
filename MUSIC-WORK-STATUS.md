@@ -5,6 +5,14 @@ This is the current summary. Older release/review documents retain chronological
 ## Published baseline
 v1.17.75 stable: normal-video CC routes to YouTube captions, Lyrics is Music-only, original Music feed/navigation and v71 cleanup are preserved. Last published release suite: 1434 tests, zero failures/errors, one skipped. PR remains open; this document does not authorize or report a merge.
 
+## v1.17.85 screenshot correction (partial redesign; release held)
+- User explicitly rejected held84 as nowhere near Metrolist in function, animation and feel. Earlier hardening/test results are **not parity acceptance**. The complete coherent player overhaul remains unfinished.
+- Music fresh downloads now use existing audio-only queueing, not video resolution selection. Player lyrics have centred empty/loading/error states, direct find/import, compact options, editable manual studio-title suggestions and flat tonal actions. Automatic matching remains conservative; normal-video captions/feed/navigation preserved.
+- Remove native button elevation/state animation on Music controls, queue/repeat/download actions and mini transport. No claim of new shared-artwork/shape motion or complete Metrolist functionality.
+- Final source `fc2bbb398ea47cd06d5cbfa464fca9a0587fc18d`, build `53092877453`: 1611 tests, zero failures/errors, one skipped; signing/inventory/runtime/foundation/recognition passed. 44 local Python tests; 224 Java/267 XML audit; CRC/XML/diff passed.
+- Final visual transport `53093504721`: 32 digest-verified exact-build images; five freshly inspected/retained (empty/error/options lyrics, embedded lyrics player, download management). No phone/motion validation; other 27 not freshly reviewed. Isolated empty/error and sheet-content fixtures do not validate actual constrained viewport/insets/IME.
+- Full player/mini handoff motion, queue and timer feel, complete interaction parity and phone integration QA remain open. Published v75 unchanged, PR open. Artifact, source identities and limits: RELEASE-1.17.85.md.
+
 ## v1.17.84 queue and management ownership stage (release held)
 - Native recycled queue rows replace eager full-queue View construction. Revision/original-item/position binding blocks old controls after refresh; original Playlist snapshot mutation guards/capacity remain unchanged. Identity scroll anchor retention, autoplay-past-anchor reset on refresh, current/history protection, large-text stacked actions and terminal release cleanup covered.
 - Music management actions require the exact showing sheet and resumed/live Music Activity. Queue dismissal releases its adapter; download callbacks bind state/generation and listener registration follows successful show without overriding shared landscape onShow. Natural-height repeat/download scroll content. No new background polling or proactive queue observer.
