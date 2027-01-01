@@ -404,6 +404,7 @@ jobs:
         shell: bash
         env:
           SOURCE_ROOT: ${{ steps.source.outputs.root }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           cd "$SOURCE_ROOT"
@@ -434,6 +435,8 @@ jobs:
               jcmd -l | awk '/GradleWorkerMain/ {print $1}' | while read -r worker; do
                 jcmd "$worker" Thread.print > "$GITHUB_WORKSPACE/dist/native-test-threads-$worker.txt" 2>&1 || true
               done
+              python3 -c 'import pathlib,json,os; chunks=[]; [chunks.extend(p.read_text(errors="replace").split("\n\n")) for p in pathlib.Path(os.environ["GITHUB_WORKSPACE"]+"/dist").glob("native-test-threads-*.txt")]; text="\n\n".join(p for p in chunks if any(t in p for t in ("com.newtube.mobile","org.robolectric","Test worker","\"main\""))); pathlib.Path(os.environ["RUNNER_TEMP"]+"/native-liveness.json").write_text(json.dumps({"name":"Native test liveness snapshot","head_sha":os.environ["GITHUB_SHA"],"status":"completed","conclusion":"neutral","output":{"title":"Diagnostic only; does not replace regression gate","summary":text[:55000] or "No test worker found at snapshot"}}))'
+              gh api "repos/$GITHUB_REPOSITORY/check-runs" --input "$RUNNER_TEMP/native-liveness.json" --silent || true
               sleep 240
             done
           ) &
