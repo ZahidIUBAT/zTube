@@ -126,7 +126,9 @@ class MusicPlayerUiTest(unittest.TestCase):
                      'if(!isCurrentMusicManagementSheet(sheet))return;',
                      'public boolean active(){return isCurrentMusicManagementSheet(sheet);}',
                      'sheet.setOnDismissListener(d->content.release())',
-                     'sheet.setOnShowListener(d->{if(isCurrentMusicManagementSheet(sheet))'):
+                     'generation!=renderedGeneration[0]||stateAtRender!=item.state',
+                     'sheet.setOnDismissListener(d->{renderedGeneration[0]++',
+                     'DownloadRegistry.instance(this).addListener(listener);render.run();'):
             self.assertIn(text,source)
         queue=self.read('music/player/MusicQueueView.java')
         for text in ('new ListView(context)', 'convert instanceof QueueRow',
