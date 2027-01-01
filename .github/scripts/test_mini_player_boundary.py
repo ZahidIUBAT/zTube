@@ -42,3 +42,18 @@ class MiniPlayerBoundaryTest(unittest.TestCase):
   for file in ('MusicMiniTransition.java','MusicMiniGeometry.java'):
    s=self.read('ui/playback/'+file)
    for forbidden in ('new ExoPlayer','new MediaSession','postDelayed','new Handler','new Timer','startActivity'):self.assertNotIn(forbidden,s)
+
+ def test_header_drag_is_music_header_only_and_has_no_playback_owner(self):
+  path=BASE+'music/player/MusicCollapseHeader.java'
+  if path not in self.z.namelist():self.skipTest('pre-header-gesture candidate')
+  panel=self.read('music/player/MusicPlayerPanel.java');header=self.z.read(path).decode()
+  self.assertIn('MusicCollapseHeader header=new MusicCollapseHeader',panel)
+  self.assertEqual(panel.count('new MusicCollapseHeader('),1)
+  self.assertNotIn('setOnTouchListener',panel)
+  for symbol in ('new ExoPlayer','new MediaSession','postDelayed','new Handler','startActivity','host.action','MusicApi'):
+   self.assertNotIn(symbol,header)
+  activity=self.read('ui/playback/MobilePlaybackActivity.java')
+  self.assertIn('if(!mMusicPresentation||!mIsResumed',activity)
+  self.assertIn('protected void onPause() {\n        cancelMusicHeaderCollapse();',activity)
+  self.assertIn('mMusicHeaderDragging=false;mMusicHeaderSettling=false;',activity)
+  self.assertIn('if(commit&&mMusicPresentation&&mIsResumed&&!isFinishing()&&!isDestroyed())minimizeByDrag();',activity)
