@@ -1,0 +1,36 @@
+{
+  "source_sha": "68dda5da07cdea8b4ebccec6a6c62960263b98e7",
+  "build_run": 53103621493,
+  "render_run": 53104372928,
+  "verified_image_count": 44,
+  "retained_and_freshly_inspected_count": 5,
+  "static_images_byte_identical_to_held87": 44,
+  "limits": "Static synthetic layouts only, not release timing or phone motion. Five whole-sheet geometry frames freshly inspected; other 39 not freshly inspected. Velocity policy and dispatched gesture assertions are separate automated tests. No timed real-device trajectory, frame pacing, provider, full lifecycle or artwork loading validation.",
+  "images": [
+    {
+      "file": "music-player-whole-sheet-0.png",
+      "sha256": "a6619753cefc75b40482cd11689640b9f503fa4cdb3be45a39311249f4ff88db",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-1.png",
+      "sha256": "ac4cc5e9378d165ca788aa570a8c99a1fc7409b0f06d2acb571e32d8dc9e6ede",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-2.png",
+      "sha256": "4653412c89bef51cbe74ad3bc17029957dbe4e5ec3e8b791e73310b5a01337f2",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-3.png",
+      "sha256": "a429afb85c56b88bd19e2e2f21b4c68c2f8fed8c7c807b8b88704e55332cef78",
+      "freshly_inspected": true
+    },
+    {
+      "file": "music-player-whole-sheet-4.png",
+      "sha256": "bb8c8f026bbb11ffa9345f5245f7e3334e617a9ed3a10bb5bead4383d19d18eb",
+      "freshly_inspected": true
+    }
+  ]
+}
