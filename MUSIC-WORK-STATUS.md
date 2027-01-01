@@ -2,14 +2,14 @@
 
 This is the current summary. Older release/review documents retain chronological validation history; their old held/pending statements are not the latest release status.
 
-## v1.17.92 resource/lifecycle follow-up — final validation pending
+## Published release — v1.17.92
 - Device report clarified video and Music were tested separately during repeated player opens/closes; no overlapping-audio evidence. Original private attachments are not committed.
 - Corrected paused-window frame observer ownership and added capture-local window/vsync identity, bounded identity-based duplicate rejection (not duration matching), frame deadlines and ART allocation/free/GC counters.
 - Released application-scoped video-still request ownership on manual replacement/hide; stopped Music's covered video-still requests; bounded temporary transition snapshots; no-fetch/source-fenced Music mini transition artwork; pause/resume UI timer ownership and close/morph/hardware-layer teardown cleanup.
-- Held candidate `e963297`, run53160824395 passed1688tests/zero failures/errors/one skipped. Local59guards/runtime235Java268XML/CRC/XML passed. Strengthened200-cycle/late-callback/borrowed-resource/full-report tests included in final publication-gated candidate, not yet verified/published.
+- Held candidate `e963297`, run53160824395 passed1688tests/zero failures/errors/one skipped. Final source `6740992`, pipeline `53162403938` passed **1691tests/zero failures/errors/one skipped** and published92stable/latest. Local60guards/runtime235Java268XML/CRC/XML passed. Strengthened200-cycle/late-callback/borrowed-resource/full-report/queued-timer tests passed. APK asset digest matches public build identity and baseline signer. Candidate53161799366 was cancelled before publication to close late-event auto-hide rearming.
 - No measured elimination of phone peak RAM/CPU or flicker claimed; no forcedGC/cache flush, media-quality reduction, buffering-policy replacement or background-playback shutdown. See RELEASE-1.17.92.md. Broader backlog remains open.
 
-## Published release — v1.17.91
+## Previous published release — v1.17.91
 - User-requested live diagnostics and bottom Settings manual zTube GitHub release check implemented and published. Explicit opt-in, bounded numeric/fixed-label app-only data, duration/manual stop, local report and TXT document export. No uploads or private media/account logging; jank does not prove pixel flicker.
 - Mini expansion now exposes its parent before shared-artwork geometry capture in the same frame callback; Music mini swipe-up expands using the existing route. Sideways dismissal/non-Music ownership preserved. New report/version/gesture regressions added.
 - Initial/second held builds compiled and signed; corrected SDK/JSON-mutation test fixtures, utility-sheet navigation/no-backup storage and pause-order guard. Recorder lifecycle/save/export/delete and swipe-up native regressions passed in second run; final source `a5eadb6`, build `53140208276` passed **1677tests/zero failures/errors/one skipped** and published91stable/latest.53local guards/runtime233Java268XML/CRC/XML passed. APK digest matches public build identity and GitHub asset. See RELEASE-1.17.91.md for capabilities and limits.
