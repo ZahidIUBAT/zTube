@@ -1,0 +1,18 @@
+# 1.17.92 — Repeated player open/close resource follow-up (held candidate)
+
+User-reported device capture: repeated player opens/closes, testing video and Music separately. The six-minute v91 report showed high process CPU/Java/PSS growth and nearly paired frame observations. It did not prove a leak, overlapping audio, or the exact source of the peak. Original user attachments are not committed or uploaded.
+
+## Implemented corrections
+- Opt-in frame observers now have explicit resumed-window ownership: detach on pause/destroy/stop and reject queued callbacks from inactive registrations. Capture-local window attachment IDs and fixed roles, intended/actual vsync timestamps, and per-frame deadlines (API31+, with older refresh fallback) make overlapping observations attributable. A bounded per-attachment64-entry history excludes only repeated positive intended+actual vsync identities, never matching durations alone. Unknown IDs remain counted and labelled. Aggregate counts are not display FPS; paused-window frames are intentionally outside the new scope.
+- Add bounded ART runtime allocation/free/GC counters and Java heap limit to the TXT report; absent platform counters are -1. Numeric/fixed-role only, local opt-in/no-backup storage/export privacy unchanged.
+- Application-scoped Glide requests are cleared before manually binding handoff bitmaps and after video-still reveal/hide. Replacing an ImageView drawable alone did not release its request/resource ownership. Music no longer starts covered video-still cache requests and clears obsolete still state when entering Music.
+- Feed-launch/tapped/loading-still copies use bounded640x360 maximum dimensions (aspect preserved; original screen geometry retained). A1080p ARGB transition copy drops from8,294,400bytes to at most921,600bytes; no bitmap pooling/recycling across shared owners or global cache flush. Final artwork/video rendering sizes and media quality are unchanged.
+- Temporary Music transition previews borrow decoded artwork instead of starting another Glide fetch; release preview artwork on detach. Retained normal mini-player image loading remains unchanged.
+- Pause suspends video progress/auto-hide callbacks; resume restarts the appropriate visible loop. Teardown cancels close/morph/still animation ownership, drops unused tapped seeds and releases the explicit close hardware layer.
+
+## Validation and release status
+- Local59 Python ownership/archive guards passed; runtime audit235Java/268XML passed. Native tests added for timestamp identity/unknown timestamps/bounded history, report attribution and duplicate accounting, lifecycle attach/pause/resume/destroy/stop removal, bounded repeated snapshots, Glide ownership release and no-fetch transient mini artwork.
+- Android compilation/native/shared regression pipeline pending. RELEASE_HOLD prevents publication of this candidate.
+
+## Deliberate limits
+These are source-identified cleanup/allocation corrections, not a measured elimination of the user's1GiB peak or sustained CPU. No device profiler/heap dump was available. No blind global cache clearing, forced GC, lower media quality, speculative engine-buffer/rebuffer-policy changes, or stopping background playback. Existing preload/media buffer policy may also contribute to memory use; changing it without evidence could introduce stalls. Updated diagnostics is intended to separate allocation/collection from retained growth on the next phone test. Broader parity/updater/lyrics/device backlog is unchanged. No phone flicker-free, universal callback deduplication, FPS or full Metrolist parity claim. PR1 remains open; no merge requested.
