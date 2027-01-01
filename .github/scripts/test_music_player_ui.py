@@ -143,7 +143,10 @@ class MusicPlayerUiTest(unittest.TestCase):
         self.assertLess(download.index('showMusicManagementSheet(sheet)'),download.index('addListener(listener)'))
         self.assertIn('if(!isCurrentMusicManagementSheet(sheet)||!musicDownloadStillCurrent(item))',download)
         self.assertNotIn('new ScrollView',queue)
-        self.assertNotIn('postDelayed',queue)
+        # Held89 explicitly adds a visible-owner-only 1Hz reconcile, not a background poll.
+        for text in ('!isAttachedToWindow()','!isShown()','getWindowVisibility()!=VISIBLE','!host.active()',
+                     'main.removeCallbacks(reconcile)','refreshIfChanged();main.postDelayed(this,1000)'):
+            self.assertIn(text,queue)
 
     def test_management_refinement_preserves_original_queue_owner_and_shared_sheet_presenter(self):
         with zipfile.ZipFile(ROOT/'zTube-v1.17.83-Source.zip') as baseline:
@@ -181,10 +184,25 @@ class MusicPlayerUiTest(unittest.TestCase):
         self.assertIn('if (!mMusicPresentation && layoutOrientation() == Configuration.ORIENTATION_LANDSCAPE)',source)
         self.assertIn('if (mBackgroundAudioMode || mQuickAudioOnly || mMusicPresentation)',source)
 
+    def test_mini_and_expanded_artwork_share_managed_cache_key(self):
+        panel=self.read('music/player/MusicPlayerPanel.java');mini=self.read('ui/playback/MusicMiniCard.java')
+        self.assertIn('onlyRetrieveFromCache(true)',panel)
+        self.assertIn('.thumbnail(Glide.with(this).load(requestedArtwork)',panel)
+        for source in (panel,mini):
+            self.assertIn('.override(dp(48),dp(48)).centerCrop()',source)
+            self.assertIn('.disallowHardwareConfig()',source)
+        self.assertNotIn('Bitmap.createBitmap',panel)
+    def test_music_timer_uses_guarded_management_owner(self):
+        source=self.read('ui/playback/MobilePlaybackActivity.java')
+        timer=source.split('private void showMusicSleepDialog()',1)[1].split('private void showSleepCountdown()',1)[0]
+        self.assertIn('MusicSleepView.Host',timer);self.assertIn('isCurrentMusicManagementSheet(sheet)',timer)
+        self.assertIn('sheet.setOnDismissListener(d->content.release())',timer)
+        self.assertNotIn('MaterialAlertDialogBuilder',timer)
+
     def test_panel_owns_no_account_or_catalog(self):
         names=[n for n in self.z.namelist() if n.startswith(PHONE+'music/player/') and n.endswith('.java')]
         self.assertEqual({Path(n).name for n in names},
-                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java','MusicRepeatView.java','MusicDownloadView.java','MusicCollapseHeader.java'})
+                         {'MusicPlayerPanel.java','MusicPlayerPolicy.java','MusicPlayerColors.java','MusicQueueView.java','MusicRepeatView.java','MusicDownloadView.java','MusicCollapseHeader.java','MusicControlFeedback.java','MusicSleepView.java'})
         source='\n'.join(self.z.read(n).decode() for n in names)
         for symbol in ('accessToken','refreshToken','YouTubeServiceManager','OkHttpClient','MusicPlaybackService'):
             self.assertNotIn(symbol,source)
