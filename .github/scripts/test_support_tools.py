@@ -53,6 +53,8 @@ class SupportToolsTest(unittest.TestCase):
         self.assertLess(handoff.index('mContainer.setVisibility(View.INVISIBLE)'),handoff.index('showHost.run()'))
         self.assertIn('!isCurrentTransition(generation)',handoff)
         self.assertIn('FrameGate.afterNextFrame(getWindow().getDecorView()',handoff)
+        self.assertIn('resetMorph(!mMiniVisualRetired)',source)
+        self.assertIn('setWindowBackdropAlpha(reveal ? 1f : 0f)',source)
         begin=source.split('private void beginMinimizeMorph()',1)[1].split('private void onDismissDragReleased',1)[0]
         self.assertLess(begin.index('MiniPlayerBridge.foldHostCard(null)'),begin.index('computeMorphTarget()'))
         self.assertIn('Rect exactEndpoint = MusicMiniGeometry.videoDestination(host)',source)
