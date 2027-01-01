@@ -426,6 +426,19 @@ jobs:
               sleep 45
             done
           }
+          # Retain a bounded worker thread snapshot if a native test stalls. Diagnostics never
+          # replace test exit status or relax the timeout/publication gate.
+          (
+            sleep 240
+            for capture in 1 2 3; do
+              jcmd -l | awk '/GradleWorkerMain/ {print $1}' | while read -r worker; do
+                jcmd "$worker" Thread.print > "$GITHUB_WORKSPACE/dist/native-test-threads-$worker.txt" 2>&1 || true
+              done
+              sleep 240
+            done
+          ) &
+          diagnostics_pid=$!
+          trap 'kill "$diagnostics_pid" 2>/dev/null || true' EXIT
           regression :smarttubetv:testStmobileDebugUnitTest --tests 'com.newtube.mobile.*Test'
           regression :common:testDebugUnitTest
 
@@ -459,6 +472,13 @@ jobs:
                   for i, line in enumerate(lines):
                       if re.search(r'error:|> .*FAILED|What went wrong|Execution failed|Could not resolve|Could not find|Could not GET|No tests found|There were failing tests', line):
                           details.append('\n'.join(lines[i:i+5]))
+          if os.environ['TEST_OUTCOME'] != 'success':
+              summary += 'Completed native suites: ' + ', '.join(s.get('name','') for s in suites) + '\n\n'
+              for dump in pathlib.Path('dist').glob('native-test-threads-*.txt'):
+                  text=dump.read_text(errors='replace')
+                  # Test/Robolectric/main threads contain the relevant failure context; omit idle workers.
+                  chunks=[part for part in text.split('\n\n') if any(term in part for term in ('com.newtube.mobile', 'org.robolectric', 'Test worker', '"main"'))]
+                  details.append('Native worker thread snapshot:\n'+'\n\n'.join(chunks)[:22000])
           summary += '\n\n'.join(details)
           payload = {'name': 'Mobile UI regression details', 'head_sha': os.environ['GITHUB_SHA'],
                      'status': 'completed', 'conclusion': 'success' if os.environ['TEST_OUTCOME'] == 'success' else 'failure',
