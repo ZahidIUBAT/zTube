@@ -21,3 +21,17 @@ Candidate is held from publication until Android build/regression validation and
 - Mobile/shared native regression report: 1,719 tests, zero failures, zero errors, one skipped. This includes the new handoff, interrupted transition, geometry and stop-time retirement coverage.
 - Local Python support suite: 67 passing tests.
 - Candidate remains held (signed APK is a workflow artifact); latest public release remains 1.17.93. Automated native tests do not establish that an OEM compositor displays no residual frames on a physical phone. The frame gate retains its bounded fallback and can still produce a brief blank interval when paused-window draws are suppressed.
+
+## Follow-up: three privately supplied screen recordings
+
+Reviewed all three MP4 streams locally (despite their `.txt` extensions), then sampled transition intervals at roughly 70 ms spacing. Durations: 10.194 s, 9.163 s and 9.028 s. Recordings and extracted frames remain ignored/private and are not included in the archive or repository. Installed build is not visible in the reviewed footage, so this is not evidence that held 1.17.94 has been exercised.
+
+Visual observations, times relative to each recording:
+
+- Clip 1, approximately 7.66–8.29 s: several old rounded card positions coexist in individual decoded frames while the leading card continues toward the bottom-right. Older positions remain visible across successive frames, not merely as an artifact of a contact sheet. Earlier transitions also show black/gray card copies and a washed-out watch page. The final browse/mini view recovers.
+- Clip 2 (Music), approximately 4.89–5.17 s: full artwork disappears/reappears faintly while multiple smaller artwork copies and sheet remnants coexist. Around 5.80–6.09 s, the mini preview appears over a black background before the full panel returns; artwork is temporarily absent/faint again. This cannot be explained exclusively by video texture/decoder ownership.
+- Clip 3, approximately 2.79–3.21 s: full-size video disappears before a dark moving card appears, with several dark positions visible before browse returns. Approximately 6.66–7.29 s: repeated old video-card positions form a trail while the front card moves and later displays a newer video frame. Settled browse/mini view subsequently recovers.
+
+Interpretation: investigate mid-morph window opacity, transparent-region/damage handling and shared drawable invalidation as well as endpoint ownership. Multiple visible positions do NOT establish multiple live playback engines. The outgoing-frame handoff changes address endpoint overlap but do not, by themselves, establish a fix for trails that accumulate during movement.
+
+Source lead, not a confirmed device root cause: `WatchBackdropDrawable.getOpacity()` explicitly stays TRANSLUCENT because the code already documents opaque-window trails. However `applyMusicSystemBarColors`, dark portrait video and light landscape video install ordinary opaque `ColorDrawable` decor backgrounds through `setBackgroundColor`. The shared window-format contract needs consistent enforcement and native coverage across these branches, including theme/palette/orientation updates. Even the light portrait custom backdrop path needs device validation: the recordings alone do not identify their exact source build, effective surface format or renderer damage state. Do not turn the observation into a proven opacity diagnosis or a new fixed-release claim without further work.
