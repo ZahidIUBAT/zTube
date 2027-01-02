@@ -1,6 +1,14 @@
 # Music player — current status
 
-## Published: v1.17.96 (current)
+## Published: v1.17.97 (current)
+
+- [Latest signed ARM64 APK/release](https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.97), version 1.17.97 / 11797; source commit `d328e0de230870b9ed6f68fda915cf1db190be14`.
+- Adds bulk queue selection/removal, undoable one-shot upcoming shuffle and local lyric-image sharing. Preserves the existing playback owner, current/history and prior fixes. Large-text selection uses full-width native metadata checkboxes; recycled text binding is idempotent to avoid hidden-control relayout loops.
+- [Final signed release run](https://github.com/ZahidIUBAT/zTube/actions/runs/53338816917): 1,809 Android/shared tests, zero failures/errors, one skipped. 80 local Python checks, runtime-surface audit, canonical-core parity, signing and APK inventory passed.
+- Actual lyric-card, selected/cleared queue and short/large-font synthetic renders inspected. This is not physical-phone or full Metrolist-parity acceptance.
+- [Release notes and hashes](RELEASE-1.17.97.md) · [Detailed audit](AUDIT-1.17.97.md). PR1 remains open/unmerged.
+
+## Published: v1.17.96 (previous)
 
 - [Latest release and signed ARM64 APK](https://github.com/ZahidIUBAT/zTube/releases/tag/v1.17.96), version 1.17.96 / 11796; app-source commit `36bc6f41dfff67ae434fe793881c696890072c3b`.
 - Includes the previously held v1.17.94/v1.17.95 changes and this round's stale lyric offset/delete/seek/selection protections. Published with explicit user authorization; physical-device acceptance remains open, not silently treated as passed.
@@ -42,11 +50,11 @@ Automated tests and synthetic renders do not establish real-phone flicker elimin
 3. Queue/repeat/download integration with real presenters, registries and files; broader accessibility, large-font, locale, small-window and inset matrices. Existing action owners must be preserved.
 4. Real artwork/metadata selection and mini-to-expanded decoded-art availability across slow/failed requests. Video thumbnails are not necessarily album artwork.
 5. Phone tuning of shared artwork/sheet motion, gesture arbitration, control feedback and timer-wheel behavior. No pixel/feature/physics-parity acceptance is implied by test counts.
-6. Lyrics: translation/romanization, richer timing editing/image sharing, broader providers and full word-animation parity remain. v1.17.95 adds explicit word timings, bounded text sharing and local text editing, not universal coverage. Existing conservative LRCLIB matching and local caching remain.
+6. Lyrics: translation/romanization, richer timing editing, broader providers and full word-animation parity remain. v1.17.95 adds explicit word timings, bounded text sharing and local text editing; v1.17.97 adds local image sharing. These are not universal coverage. Existing conservative LRCLIB matching and local caching remain.
 7. Longer timer range if requested; current range is 1–120 minutes. Process/engine lifetime limitations remain; there is no persistent alarm-based schedule.
 8. PR review/merge remains a separate explicit operation. PR1 is open/unmerged.
 
-Artwork track swipes were explicitly added in v1.17.90; earlier documents excluding them are superseded. Shuffle, overflow/More, rotating artwork, visualizer, EQ and system PiP remain outside the current scope unless explicitly revised. No forced GC, blanket cache-clearing or shared-texture replacement should be used as a speculative performance workaround.
+Artwork track swipes were explicitly added in v1.17.90; earlier documents excluding them are superseded. v1.17.97 adds one-shot upcoming queue shuffle. Persistent shuffle mode, full overflow/More parity, rotating artwork, visualizer, EQ and system PiP remain open, not implemented by this release. No forced GC, blanket cache-clearing or shared-texture replacement should be used as a speculative performance workaround.
 
 ## Repository housekeeping
 

@@ -1,9 +1,9 @@
 # zTube
 
-Android ARM64 app. Current stable release: **v1.17.93**.
+Android ARM64 app. Current stable release: **v1.17.97**.
 
-- [Download APK](https://github.com/ZahidIUBAT/zTube/releases/download/v1.17.93/zTube-1.17.93-arm64-v8a.apk)
-- [Release details and verified identity](RELEASE-1.17.93.md)
+- [Download APK](https://github.com/ZahidIUBAT/zTube/releases/download/v1.17.97/zTube-1.17.97-arm64-v8a.apk)
+- [Release details and verified identity](RELEASE-1.17.97.md)
 - [Current status and remaining work](MUSIC-WORK-STATUS.md)
 - [Latest phone-report investigation](INVESTIGATION-1.17.93.md)
 
@@ -11,7 +11,7 @@ Android ARM64 app. Current stable release: **v1.17.93**.
 
 | Path | Purpose |
 | --- | --- |
-| `zTube-v1.17.93-Source.zip` | Current application source, including Gradle wrapper, licensing/notices and Android tests |
+| `zTube-v1.17.97-Source.zip` | Current application source, including Gradle wrapper, licensing/notices and Android tests |
 | `.github/workflows/` | Android build/signing/release, visual review and contract workflows |
 | `.github/scripts/` | APK verification, runtime audit and regression checks |
 | `.github/fixtures/` | Minimal historical regression baselines and integrity manifest |
@@ -31,6 +31,6 @@ The foundation test requires JDK 11 or newer. The Android build additionally nee
 
 ## History and cleanup
 
-Only the current full source archive is kept in the checkout. Older archives, release notes and retired design/render artifacts remain in Git history. Regression tests that need historical source comparisons use small, byte-identical fixtures instead of entire old application archives; see [.github/fixtures/README.md](.github/fixtures/README.md).
+The current source archive and recent audited/public baselines are retained in the checkout. Earlier archives, release notes and retired design/render artifacts remain in Git history. Regression tests that need historical source comparisons use small, byte-identical fixtures instead of entire old application archives; see [.github/fixtures/README.md](.github/fixtures/README.md).
 
 Git history and recovery stashes are intentionally preserved. Cleanup does not rewrite history, remove GitHub releases, alter the published APK, or claim completion of the device-validation backlog.
