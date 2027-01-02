@@ -78,7 +78,12 @@ class PlayerCleanupTest(unittest.TestCase):
         importer = self.read(JAVA + 'lyrics/LyricsFilesActivity.java')
         for symbol in ('ACTION_OPEN_DOCUMENT', '512 * 1024', 'LrcParser.parse(text)', 'LyricsCache.put'):
             self.assertIn(symbol, importer)
-        self.assertNotIn('ACTION_CREATE_DOCUMENT', importer)
+        # Explicit lyric interchange now has its own user-selected document route.
+        # Import remains the default; no persistent grants or automatic sidecars return.
+        self.assertIn('exporting?Intent.ACTION_CREATE_DOCUMENT:Intent.ACTION_OPEN_DOCUMENT', importer)
+        self.assertIn('getBooleanExtra("export",false)', importer)
+        self.assertIn('if(request!=(exporting?SAVE:OPEN))return;', importer)
+        self.assertNotIn('takePersistableUriPermission', importer)
         self.assertNotIn('exportFiles', self.read(JAVA + 'lyrics/LyricsSheet.java'))
 
     def test_shuffle_removed_from_repeat_settings_and_playlist(self):

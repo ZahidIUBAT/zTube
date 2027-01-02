@@ -110,3 +110,25 @@ class MusicContinuationTest(unittest.TestCase):
         self.assertIn('if(!selecting||now)play.metadata(name,item.getAuthor(),now)', queue)
         self.assertIn('!android.text.TextUtils.equals(chosen.getText(),selectionLabel)', queue)
         self.assertIn('if(this.track.equals(title)&&this.artist.equals(byline)&&this.currentTrack==currentTrack)return;', queue)
+
+    def test_export_checks_roundtrip_and_does_not_invent_word_times(self):
+        export = self.read('lyrics/LyricsExport.java')
+        for token in ['if(!document.synced)return source', 'output.length()>LrcParser.MAX_CHARS', 'LrcParser.parse(result)', 'a.atMs!=b.atMs', 'x.atMs!=y.atMs', 'x.start!=y.start', 'x.end!=y.end', 'Locale.ROOT']:
+            self.assertIn(token, export)
+        self.assertNotIn('http', export)
+
+    def test_export_uses_explicit_one_shot_document_destination(self):
+        files = self.read('lyrics/LyricsFilesActivity.java')
+        for token in ['Intent.ACTION_CREATE_DOCUMENT', 'Intent.CATEGORY_OPENABLE', 'resolver.openOutputStream(uri,"wt")', 'StandardCharsets.UTF_8', 'if(processing)return', 'LrcParser.parse(text)']:
+            self.assertIn(token, files)
+        self.assertNotIn('takePersistableUriPermission', files)
+        writer = files.split('static void writeDocument', 1)[1].split('private void complete', 1)[0]
+        self.assertIn('!"content".equals(uri.getScheme())', writer)
+        self.assertNotIn('LyricsCache.put', writer)
+        self.assertLess(writer.index('LrcParser.parse(text)'), writer.index('openOutputStream'))
+
+    def test_export_delivery_rejects_stale_document_track_or_revision(self):
+        sheet = self.read('lyrics/LyricsSheet.java')
+        export = sheet.split('private void exportLyrics()', 1)[1].split('private void shareImage()', 1)[0]
+        for token in ['!current(expected.videoId)', 'document!=original', 'savedRevision!=LyricsCache.revision()', 'activity.isDestroyed()', 'host.exportFile']:
+            self.assertIn(token, export)
