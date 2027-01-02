@@ -89,6 +89,13 @@ class MusicContinuationTest(unittest.TestCase):
         self.assertIn('path="lyrics_share/"', paths)
         self.assertNotIn('path="."', paths)
         self.assertNotIn('external-path', paths)
+        manifest = self.z.read('zTube/smarttubetv/src/stmobile/AndroidManifest.xml').decode()
+        import xml.etree.ElementTree as ET
+        android = '{http://schemas.android.com/apk/res/android}'
+        provider = next(node for node in ET.fromstring(manifest).iter('provider') if node.get(android + 'name') == 'com.newtube.mobile.lyrics.LyricsShareProvider')
+        self.assertEqual('false', provider.get(android + 'exported'))
+        self.assertEqual('true', provider.get(android + 'grantUriPermissions'))
+        self.assertEqual('${applicationId}.lyrics.share', provider.get(android + 'authorities'))
 
     def test_bulk_queue_selection_uses_snapshot_and_original_owner(self):
         queue = self.read('music/player/MusicQueueView.java')
@@ -97,3 +104,9 @@ class MusicContinuationTest(unittest.TestCase):
             self.assertIn(token, bulk)
         self.assertIn('if(!fresh()){selecting=false;selectedIndices.clear();}', queue)
         self.assertIn('selectedIndices=new java.util.TreeSet<>()', queue)
+
+    def test_recycled_queue_text_does_not_relayout_hidden_controls(self):
+        queue = self.read('music/player/MusicQueueView.java')
+        self.assertIn('if(!selecting||now)play.metadata(name,item.getAuthor(),now)', queue)
+        self.assertIn('!android.text.TextUtils.equals(chosen.getText(),selectionLabel)', queue)
+        self.assertIn('if(this.track.equals(title)&&this.artist.equals(byline)&&this.currentTrack==currentTrack)return;', queue)
