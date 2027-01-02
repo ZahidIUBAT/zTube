@@ -29,7 +29,7 @@ class MusicContinuationTest(unittest.TestCase):
         selection = self.read('lyrics/LyricsSelection.java')
         self.assertIn('MAX_LINES=6,MAX_CHARS=2000', selection)
         sheet = self.read('lyrics/LyricsSheet.java')
-        share = sheet.split('private void shareSelected()', 1)[1].split('private void styleLine', 1)[0]
+        share = sheet.split('private void shareSelected()', 1)[1].split('private void shareImage', 1)[0]
         for token in ['!selection.belongsTo(document)', '!current(video.videoId)', 'Intent.ACTION_SEND', 'setType("text/plain")', 'revision!=LyricsCache.revision()']:
             self.assertIn(token, share)
         self.assertNotIn('EXTRA_STREAM', share)
@@ -73,3 +73,27 @@ class MusicContinuationTest(unittest.TestCase):
             action = sheet.split(start, 1)[1].split(end, 1)[0]
             self.assertIn('!cacheReady', action)
             self.assertIn('revision!=LyricsCache.revision()', action)
+
+    def test_image_sharing_is_local_bounded_and_read_only(self):
+        sheet = self.read('lyrics/LyricsSheet.java')
+        image = sheet.split('private void shareImage()', 1)[1].split('private void styleLine', 1)[0]
+        for token in ['original!=document', 'originalRevision!=LyricsCache.revision()', '!excerpt.equals(selection.text())', 'FileProvider.getUriForFile', 'FLAG_GRANT_READ_URI_PERMISSION', 'setClipData', 'result.delete()']:
+            self.assertIn(token, image)
+        self.assertNotIn('FLAG_GRANT_WRITE_URI_PERMISSION', image)
+        self.assertNotIn('LyricsLookup', image)
+        card = self.read('lyrics/LyricsShareCard.java')
+        for token in ['WIDTH=720,MAX_HEIGHT=2560,MAX_FILES=8', 'LyricsSelection.MAX_CHARS', 'LyricsSelection.MAX_LINES', 'bitmap.recycle()', 'File.createTempFile']:
+            self.assertIn(token, card)
+        self.assertNotIn('http', card)
+        paths = self.z.read('zTube/smarttubetv/src/stmobile/res/xml/lyrics_share_paths.xml').decode()
+        self.assertIn('path="lyrics_share/"', paths)
+        self.assertNotIn('path="."', paths)
+        self.assertNotIn('external-path', paths)
+
+    def test_bulk_queue_selection_uses_snapshot_and_original_owner(self):
+        queue = self.read('music/player/MusicQueueView.java')
+        bulk = queue.split('private void removeSelection()', 1)[1].split('private boolean commitUpcoming', 1)[0]
+        for token in ['!host.active()', '!selecting', '!fresh()', 'first+1', '!selectedIndices.contains(n)', 'commitUpcoming(next,true)']:
+            self.assertIn(token, bulk)
+        self.assertIn('if(!fresh()){selecting=false;selectedIndices.clear();}', queue)
+        self.assertIn('selectedIndices=new java.util.TreeSet<>()', queue)
